@@ -1,13 +1,28 @@
 import { useEffect, useRef } from 'react';
-import { API_BASE_URL } from '@/lib/api-client';
+import { API_BASE_URL, ApiClientError } from '@/lib/api-client';
 import { useAuthStore } from '@/stores/auth.store';
 import { createExtensionTokenFromSession } from './auth.api';
 
 let inflightSync: Promise<boolean> | null = null;
 
+function broadcastSync(token: string, email: string) {
+  window.postMessage(
+    {
+      source: 'linguaflow-web',
+      type: 'LF_WEB_AUTH_SYNC',
+      token,
+      email,
+      apiUrl: API_BASE_URL,
+    },
+    window.location.origin,
+  );
+}
+
 /**
  * Exchange the current web session for a long-lived extension token and
  * broadcast it to the LinguaFlow browser extension content script on this origin.
+ * Falls back to the active access token if the backend has not deployed the
+ * `/auth/extension-token/session` endpoint yet.
  */
 export async function syncSessionToExtension(email: string): Promise<boolean> {
   if (inflightSync) {
@@ -16,19 +31,17 @@ export async function syncSessionToExtension(email: string): Promise<boolean> {
 
   inflightSync = createExtensionTokenFromSession()
     .then(({ token }) => {
-      window.postMessage(
-        {
-          source: 'linguaflow-web',
-          type: 'LF_WEB_AUTH_SYNC',
-          token,
-          email,
-          apiUrl: API_BASE_URL,
-        },
-        window.location.origin,
-      );
+      broadcastSync(token, email);
       return true;
     })
-    .catch(() => false)
+    .catch((err) => {
+      const fallbackToken = useAuthStore.getState().accessToken;
+      if (err instanceof ApiClientError && err.statusCode === 404 && fallbackToken) {
+        broadcastSync(fallbackToken, email);
+        return true;
+      }
+      return false;
+    })
     .finally(() => {
       inflightSync = null;
     });
