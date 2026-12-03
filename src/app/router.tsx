@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from '@/components/layout/AppShell';
 import { ProtectedRoute, PublicOnlyRoute } from '@/components/layout/AuthGuards';
+import { ExtensionAuthPage } from '@/features/auth/ExtensionAuthPage';
 import { LoginPage } from '@/features/auth/LoginPage';
 import { RegisterPage } from '@/features/auth/RegisterPage';
 import { DashboardPage } from '@/features/dashboard/DashboardPage';
@@ -18,6 +19,8 @@ export function AppRouter() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
       </Route>
+
+      <Route path="/extension-auth" element={<ExtensionAuthPage />} />
 
       <Route element={<ProtectedRoute />}>
         <Route element={<AppShell />}>

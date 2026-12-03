@@ -9,7 +9,8 @@
 
 import { io } from './vendor/socket.io.esm.min.js';
 
-const DEFAULT_API_URL = 'http://localhost:3000';
+const DEFAULT_API_URL = 'https://translate-be-6cwb.onrender.com';
+const WEB_APP_URL = 'https://translate-fe.vercel.app';
 // Upper bound per chunk. The offscreen VAD ends a chunk early when speech
 // stops, so real latency is usually much lower than this cap. Kept moderate to
 // avoid hammering free-tier rate limits during continuous talking.
@@ -22,6 +23,27 @@ let startedAt = 0;
 let activeTabId = null;
 let videoBaseMs = 0; // video.currentTime when capture started
 let pcmFrameCount = 0;
+let authPopupWindowId = null;
+
+function resolveApiUrl(stored) {
+  const trimmed = (stored || '').trim().replace(/\/$/, '');
+  if (!trimmed || trimmed.includes('localhost:3000') || trimmed.includes('127.0.0.1:3000')) {
+    return DEFAULT_API_URL;
+  }
+  return trimmed;
+}
+
+chrome.runtime.onInstalled.addListener(() => {
+  chrome.storage.local
+    .get(['apiUrl'])
+    .then(({ apiUrl }) => {
+      const resolved = resolveApiUrl(apiUrl);
+      if (apiUrl !== resolved) {
+        return chrome.storage.local.set({ apiUrl: resolved });
+      }
+    })
+    .catch(() => {});
+});
 
 /**
  * Read the video's current playback position from the content script.
@@ -119,7 +141,7 @@ async function getSettings() {
     'sourceLanguage',
   ]);
   return {
-    apiUrl: (s.apiUrl || DEFAULT_API_URL).replace(/\/$/, ''),
+    apiUrl: resolveApiUrl(s.apiUrl),
     token: s.token || '',
     targetLanguage: s.targetLanguage || 'vi',
     sourceLanguage: s.sourceLanguage || '',
@@ -379,6 +401,56 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         sendResponse({ ...view, meetingId: session?.id ?? null }),
       )
       .catch(() => sendResponse({ running: Boolean(session), meetingId: null }));
+    return true;
+  }
+
+  if (message?.type === 'OPEN_GOOGLE_LOGIN') {
+    chrome.windows
+      .create({
+        url: `${WEB_APP_URL}/extension-auth`,
+        type: 'popup',
+        width: 460,
+        height: 660,
+      })
+      .then((win) => {
+        authPopupWindowId = win?.id ?? null;
+        sendResponse({ ok: true });
+      })
+      .catch((err) => sendResponse({ ok: false, error: String(err?.message ?? err) }));
+    return true;
+  }
+
+  if (message?.type === 'SYNC_WEB_AUTH') {
+    const nextToken = typeof message.token === 'string' ? message.token : '';
+    if (!nextToken) {
+      sendResponse({ ok: false });
+      return false;
+    }
+    const nextEmail = typeof message.email === 'string' ? message.email : '';
+    const nextApiUrl = resolveApiUrl(message.apiUrl);
+    chrome.storage.local
+      .set({
+        token: nextToken,
+        email: nextEmail,
+        apiUrl: nextApiUrl,
+      })
+      .then(async () => {
+        if (authPopupWindowId != null && sender?.tab?.windowId === authPopupWindowId) {
+          const idToClose = authPopupWindowId;
+          authPopupWindowId = null;
+          await chrome.windows.remove(idToClose).catch(() => {});
+        }
+        sendResponse({ ok: true });
+      })
+      .catch(() => sendResponse({ ok: false }));
+    return true;
+  }
+
+  if (message?.type === 'CLEAR_WEB_AUTH') {
+    chrome.storage.local
+      .remove(['token'])
+      .then(() => sendResponse({ ok: true }))
+      .catch(() => sendResponse({ ok: false }));
     return true;
   }
 

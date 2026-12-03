@@ -23,6 +23,11 @@
       "matches": ["https://www.youtube.com/*", "https://m.youtube.com/*", "https://www.facebook.com/*", "https://m.facebook.com/*"],
       "js": ["content-script.js"],
       "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://translate-fe.vercel.app/*", "http://localhost:5173/*"],
+      "js": ["auth-sync-content.js"],
+      "run_at": "document_idle"
     }
   ],
   "web_accessible_resources": [

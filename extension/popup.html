@@ -114,14 +114,34 @@
         background: #faf7ed;
         color: #7e2121;
       }
+      .or-divider {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 10px 0 0;
+        font-size: 10px;
+        font-weight: 700;
+        color: #575163;
+      }
+      .or-divider span {
+        flex: 1;
+        height: 1px;
+        background: rgba(30, 27, 36, 0.25);
+      }
+      .google-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 8px;
+        background: #ffffff;
+        color: #1e1b24;
+      }
     </style>
   </head>
   <body>
     <h1>LinguaFlow subtitles</h1>
     <p class="sub">Bilingual captions for YouTube &amp; Facebook.</p>
-
-    <label for="apiUrl">Backend URL</label>
-    <input id="apiUrl" type="text" placeholder="http://localhost:3000" />
 
     <div id="authPanel">
       <div id="loginForm">
@@ -132,6 +152,17 @@
         <input id="password" type="password" autocomplete="current-password" placeholder="Your password" />
 
         <button id="signIn" style="background:#e09f3e;color:#1e1b24">Sign in</button>
+
+        <div class="or-divider"><span></span>OR<span></span></div>
+        <button id="googleSignIn" type="button" class="google-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.2-.9 2.3-2 3l3.2 2.5c1.9-1.7 3-4.3 3-7.4 0-.7-.1-1.4-.2-2H12z"/>
+            <path fill="#34A853" d="M12 22c2.7 0 5-.9 6.7-2.4l-3.2-2.5c-.9.6-2.1 1-3.5 1-2.7 0-4.9-1.8-5.7-4.2l-3.3 2.5C4.7 19.8 8.1 22 12 22z"/>
+            <path fill="#FBBC05" d="M6.3 13.9c-.2-.6-.3-1.2-.3-1.9s.1-1.3.3-1.9L3 7.6C2.3 8.9 2 10.4 2 12s.3 3.1 1 4.4l3.3-2.5z"/>
+            <path fill="#4285F4" d="M12 5.9c1.5 0 2.8.5 3.9 1.5l2.9-2.9C17 2.9 14.7 2 12 2 8.1 2 4.7 4.2 3 7.6l3.3 2.5C7.1 7.7 9.3 5.9 12 5.9z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
       </div>
 
       <div id="signedInView" style="display:none">

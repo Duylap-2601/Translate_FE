@@ -1,0 +1,85 @@
+import { useEffect, useRef } from 'react';
+import { API_BASE_URL } from '@/lib/api-client';
+import { useAuthStore } from '@/stores/auth.store';
+import { createExtensionTokenFromSession } from './auth.api';
+
+let inflightSync: Promise<boolean> | null = null;
+
+/**
+ * Exchange the current web session for a long-lived extension token and
+ * broadcast it to the LinguaFlow browser extension content script on this origin.
+ */
+export async function syncSessionToExtension(email: string): Promise<boolean> {
+  if (inflightSync) {
+    return inflightSync;
+  }
+
+  inflightSync = createExtensionTokenFromSession()
+    .then(({ token }) => {
+      window.postMessage(
+        {
+          source: 'linguaflow-web',
+          type: 'LF_WEB_AUTH_SYNC',
+          token,
+          email,
+          apiUrl: API_BASE_URL,
+        },
+        window.location.origin,
+      );
+      return true;
+    })
+    .catch(() => false)
+    .finally(() => {
+      inflightSync = null;
+    });
+
+  return inflightSync;
+}
+
+export function ExtensionAuthSync() {
+  const accessToken = useAuthStore((state) => state.accessToken);
+  const email = useAuthStore((state) => state.user?.email ?? null);
+  const wasSignedInRef = useRef(false);
+
+  useEffect(() => {
+    if (accessToken && email) {
+      wasSignedInRef.current = true;
+      void syncSessionToExtension(email);
+      return;
+    }
+
+    if (!accessToken && wasSignedInRef.current) {
+      wasSignedInRef.current = false;
+      window.postMessage(
+        {
+          source: 'linguaflow-web',
+          type: 'LF_WEB_AUTH_CLEAR',
+        },
+        window.location.origin,
+      );
+    }
+  }, [accessToken, email]);
+
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (
+        event.source !== window ||
+        event.origin !== window.location.origin ||
+        event.data?.source !== 'linguaflow-extension' ||
+        event.data?.type !== 'LF_EXTENSION_REQUEST_SYNC'
+      ) {
+        return;
+      }
+
+      const state = useAuthStore.getState();
+      if (state.accessToken && state.user?.email) {
+        void syncSessionToExtension(state.user.email);
+      }
+    };
+
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, []);
+
+  return null;
+}

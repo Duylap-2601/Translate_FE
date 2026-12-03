@@ -1,11 +1,13 @@
+const DEFAULT_API_URL = 'https://translate-be-6cwb.onrender.com';
+
 const $ = (id) => document.getElementById(id);
 
-const apiUrlEl = $('apiUrl');
 const emailEl = $('email');
 const passwordEl = $('password');
 const sourceEl = $('sourceLanguage');
 const targetEl = $('targetLanguage');
 const signInBtn = $('signIn');
+const googleSignInBtn = $('googleSignIn');
 const signOutBtn = $('signOut');
 const authStateEl = $('authState');
 const loginFormEl = $('loginForm');
@@ -25,8 +27,17 @@ const resetBtn = $('resetStats');
 let running = false;
 let token = '';
 let savedEmail = '';
+let apiUrl = DEFAULT_API_URL;
 let settingsLoaded = false;
 let statsTimer = null;
+
+function resolveApiUrl(stored) {
+  const trimmed = (stored || '').trim().replace(/\/$/, '');
+  if (!trimmed || trimmed.includes('localhost:3000') || trimmed.includes('127.0.0.1:3000')) {
+    return DEFAULT_API_URL;
+  }
+  return trimmed;
+}
 
 function setStatus(text) {
   statusEl.textContent = text;
@@ -58,7 +69,10 @@ async function loadSettings() {
     'targetLanguage',
     'sourceLanguage',
   ]);
-  apiUrlEl.value = s.apiUrl || 'http://localhost:3000';
+  apiUrl = resolveApiUrl(s.apiUrl);
+  if (s.apiUrl !== apiUrl) {
+    await chrome.storage.local.set({ apiUrl });
+  }
   token = s.token || '';
   savedEmail = s.email || '';
   targetEl.value = s.targetLanguage || 'vi';
@@ -77,7 +91,7 @@ async function loadSettings() {
  */
 async function saveSettings() {
   const payload = {
-    apiUrl: apiUrlEl.value.trim(),
+    apiUrl,
     targetLanguage: targetEl.value,
     sourceLanguage: sourceEl.value,
   };
@@ -136,7 +150,6 @@ resetBtn.addEventListener('click', async () => {
 });
 
 signInBtn.addEventListener('click', async () => {
-  const apiUrl = apiUrlEl.value.trim().replace(/\/$/, '');
   const email = emailEl.value.trim();
   setStatus('Signing in...');
   try {
@@ -170,6 +183,15 @@ signInBtn.addEventListener('click', async () => {
     token = '';
     renderAuthUi();
     setStatus(`Sign-in failed: ${String(err?.message ?? err)}`);
+  }
+});
+
+googleSignInBtn.addEventListener('click', async () => {
+  setStatus('Complete Google sign-in in the popup window...');
+  try {
+    await chrome.runtime.sendMessage({ type: 'OPEN_GOOGLE_LOGIN' });
+  } catch (err) {
+    setStatus(`Google sign-in failed: ${String(err?.message ?? err)}`);
   }
 });
 
@@ -212,7 +234,26 @@ toggleBtn.addEventListener('click', async () => {
 // Dropdown changes persist immediately, without touching the token.
 sourceEl.addEventListener('change', () => void saveSettings());
 targetEl.addEventListener('change', () => void saveSettings());
-apiUrlEl.addEventListener('change', () => void saveSettings());
+
+// Reflect auth synced from the web app or Google sign-in popup immediately.
+chrome.storage.onChanged.addListener((changes, areaName) => {
+  if (areaName !== 'local') return;
+  if (changes.apiUrl) {
+    apiUrl = resolveApiUrl(changes.apiUrl.newValue);
+  }
+  if (changes.email) {
+    savedEmail = changes.email.newValue || '';
+  }
+  if (changes.token) {
+    token = changes.token.newValue || '';
+    renderAuthUi();
+    if (token) {
+      setStatus('Signed in. You can start subtitles now.');
+    }
+  } else if (changes.email && token) {
+    renderAuthUi();
+  }
+});
 
 loadSettings().then(refreshState);
 

@@ -40,6 +40,10 @@ export async function createExtensionToken(
   return apiPost<ExtensionTokenResult, LoginPayload>('/auth/extension-token', payload);
 }
 
+export async function createExtensionTokenFromSession(): Promise<ExtensionTokenResult> {
+  return apiPost<ExtensionTokenResult>('/auth/extension-token/session');
+}
+
 export async function fetchCurrentUser(): Promise<UserProfile> {
   return apiGet<UserProfile>('/users/me');
 }
