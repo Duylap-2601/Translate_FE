@@ -1,7 +1,11 @@
 import {
   ArrowLeft,
+  Check,
+  Copy,
   Film,
+  ListChecks,
   RefreshCw,
+  Sparkles,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -29,17 +33,15 @@ import { Progress } from '@/components/ui/progress';
 import { Spinner } from '@/components/ui/spinner';
 import { TranscriptTimeline } from '@/features/transcript/TranscriptTimeline';
 import { getLanguageLabel, getSpeechLocale } from '@/lib/languages';
-import {
-  extractErrorMessage,
-  formatDateTime,
-  formatDurationMs,
-  formatFileSize,
-} from '@/lib/utils';
+import { cn, extractErrorMessage, formatDateTime, formatDurationMs, formatFileSize } from '@/lib/utils';
+import { useAuthStore } from '@/stores/auth.store';
 import { useLocalMediaStore } from '@/stores/local-media.store';
 import type { VideoDetail } from '@/types/api';
 import {
+  generateVideoSummary,
   generateVideoVoice,
   getVideo,
+  getVideoStreamUrl,
   getVideoVoiceBlob,
 } from './videos.api';
 
@@ -47,6 +49,7 @@ export function VideoDetailPage() {
   const { videoId } = useParams<{ videoId: string }>();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const lastSpokenIdRef = useRef<string | null>(null);
+  const autoSummaryRequestedRef = useRef<string | null>(null);
 
   const [video, setVideo] = useState<VideoDetail | null>(null);
   const [voiceUrl, setVoiceUrl] = useState<string | null>(null);
@@ -57,11 +60,23 @@ export function VideoDetailPage() {
   const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [requestingVoice, setRequestingVoice] = useState(false);
   const [showSourceSub, setShowSourceSub] = useState(true);
+  const [serverVideoError, setServerVideoError] = useState(false);
+  const [activeTab, setActiveTab] = useState<'overview' | 'transcript'>('overview');
+  const [generatingSummary, setGeneratingSummary] = useState(false);
+  const [summaryError, setSummaryError] = useState<string | null>(null);
+  const [copiedSummary, setCopiedSummary] = useState(false);
 
+  const accessToken = useAuthStore((state) => state.accessToken);
   const localUrl = useLocalMediaStore((state) =>
     videoId ? state.videoUrls[videoId] : undefined,
   );
   const registerVideoFile = useLocalMediaStore((state) => state.registerVideoFile);
+
+  const playerSrc =
+    localUrl ||
+    (!serverVideoError && accessToken && videoId
+      ? getVideoStreamUrl(videoId, accessToken)
+      : undefined);
 
   const loadVideo = useCallback(async () => {
     if (!videoId) return;
@@ -197,6 +212,51 @@ export function VideoDetailPage() {
     }
   };
 
+  const handleGenerateSummary = useCallback(async () => {
+    if (!videoId) return;
+    setGeneratingSummary(true);
+    setSummaryError(null);
+    try {
+      const summary = await generateVideoSummary(videoId);
+      setVideo((prev) => (prev ? { ...prev, summary } : prev));
+    } catch (err) {
+      setSummaryError(
+        extractErrorMessage(err, 'Unable to generate video overview.'),
+      );
+    } finally {
+      setGeneratingSummary(false);
+    }
+  }, [videoId]);
+
+  useEffect(() => {
+    if (
+      !videoId ||
+      !video ||
+      video.status !== 'COMPLETED' ||
+      (video.segments?.length ?? 0) === 0 ||
+      video.summary ||
+      autoSummaryRequestedRef.current === videoId
+    ) {
+      return;
+    }
+    autoSummaryRequestedRef.current = videoId;
+    void handleGenerateSummary();
+  }, [videoId, video, handleGenerateSummary]);
+
+  const handleCopySummary = async () => {
+    if (!video?.summary) return;
+    const text = [
+      'Overview:',
+      video.summary.overview,
+      '',
+      'Key points:',
+      ...video.summary.keyPoints.map((kp) => `- ${kp}`),
+    ].join('\n');
+    await navigator.clipboard.writeText(text);
+    setCopiedSummary(true);
+    window.setTimeout(() => setCopiedSummary(false), 1500);
+  };
+
   if (loading) {
     return (
       <div className="flex justify-center py-20">
@@ -314,15 +374,20 @@ export function VideoDetailPage() {
         <div className="space-y-4 lg:col-span-7">
           <Card className="overflow-hidden">
             <div className="relative border-b-2 border-[#1E1B24] bg-[#1E1B24]">
-              {localUrl ? (
+              {playerSrc ? (
                 <>
                   <video
                     ref={videoRef}
-                    src={localUrl}
+                    src={playerSrc}
                     controls
                     onTimeUpdate={(e) =>
                       setCurrentTimeMs(Math.round(e.currentTarget.currentTime * 1000))
                     }
+                    onError={() => {
+                      if (!localUrl) {
+                        setServerVideoError(true);
+                      }
+                    }}
                     className="aspect-video w-full bg-black"
                   />
                   {activeSegment ? (
@@ -346,11 +411,14 @@ export function VideoDetailPage() {
                 <div className="flex aspect-video flex-col items-center justify-center px-6 text-center text-[#D6D0BC]">
                   <Film className="h-9 w-9 text-[#E09F3E]" />
                   <p className="font-pixel mt-3 text-xs font-bold text-[#FAF7ED]">
-                    Video tape not loaded in this session
+                    {serverVideoError
+                      ? 'Video file unavailable on server storage'
+                      : 'Video tape not loaded in this session'}
                   </p>
                   <p className="mt-1.5 max-w-md text-xs text-[#D6D0BC]">
-                    The bilingual transcript is saved on the server. Pick the original
-                    local file if you want synced video playback.
+                    {serverVideoError
+                      ? 'The bilingual transcript is saved, but this video file is missing from server storage (for example, uploaded before S3/R2 was attached). Pick the original local file to play it.'
+                      : 'The bilingual transcript is saved on the server. Pick the original local file if you want synced video playback.'}
                   </p>
                   <label className="font-pixel pixel-btn mt-4 inline-flex cursor-pointer items-center gap-2 bg-[#2B7A78] px-3.5 py-2 text-xs text-[#FAF7ED] hover:bg-[#21615F]">
                     Attach local file
@@ -441,21 +509,159 @@ export function VideoDetailPage() {
         </div>
 
         <Card className="lg:col-span-5">
-          <CardHeader>
-            <CardTitle>Transcript track ({segments.length})</CardTitle>
-            <CardDescription>
-              Select a timecode to jump in the player, or use the speaker icon to hear a
-              line.
-            </CardDescription>
+          <CardHeader className="space-y-3">
+            <div
+              role="tablist"
+              aria-label="Video transcript views"
+              className="grid grid-cols-2 border-2 border-[#1E1B24] bg-[#EFECE1]"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'overview'}
+                onClick={() => setActiveTab('overview')}
+                className={cn(
+                  'font-pixel flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold transition-colors',
+                  activeTab === 'overview'
+                    ? 'bg-[#2B7A78] text-[#FAF7ED]'
+                    : 'text-[#1E1B24] hover:bg-[#E4DFCD]',
+                )}
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                Overview
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'transcript'}
+                onClick={() => setActiveTab('transcript')}
+                className={cn(
+                  'font-pixel border-l-2 border-[#1E1B24] px-3 py-2 text-xs font-bold transition-colors',
+                  activeTab === 'transcript'
+                    ? 'bg-[#2B7A78] text-[#FAF7ED]'
+                    : 'text-[#1E1B24] hover:bg-[#E4DFCD]',
+                )}
+              >
+                Transcript ({segments.length})
+              </button>
+            </div>
+
+            {activeTab === 'overview' ? (
+              <div>
+                <CardTitle className="flex items-center gap-2">
+                  <Sparkles className="h-4 w-4 text-[#2B7A78]" />
+                  Video overview
+                </CardTitle>
+                <CardDescription>
+                  AI summary of what this video is about and its key takeaways.
+                </CardDescription>
+              </div>
+            ) : (
+              <div>
+                <CardTitle>Transcript track ({segments.length})</CardTitle>
+                <CardDescription>
+                  Select a timecode to jump in the player, or use the speaker icon to
+                  hear a line.
+                </CardDescription>
+              </div>
+            )}
           </CardHeader>
+
           <CardContent>
-            <TranscriptTimeline
-              segments={segments}
-              activeSegmentId={activeSegment?.id}
-              onSeek={localUrl ? handleSeek : undefined}
-              onSpeak={speakText}
-              title={video.title}
-            />
+            {activeTab === 'overview' ? (
+              <div className="space-y-4">
+                {summaryError ? <Alert variant="danger">{summaryError}</Alert> : null}
+
+                {video.summary ? (
+                  <div className="space-y-5">
+                    <div className="flex flex-wrap items-center justify-end gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => void handleCopySummary()}
+                      >
+                        {copiedSummary ? (
+                          <Check className="h-3.5 w-3.5 text-[#3B8754]" />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5" />
+                        )}
+                        {copiedSummary ? 'Copied' : 'Copy'}
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={generatingSummary}
+                        onClick={() => void handleGenerateSummary()}
+                      >
+                        <RefreshCw
+                          className={cn(
+                            'h-3.5 w-3.5',
+                            generatingSummary && 'animate-spin',
+                          )}
+                        />
+                        {generatingSummary ? 'Updating...' : 'Regenerate'}
+                      </Button>
+                    </div>
+
+                    <div>
+                      <h4 className="font-pixel text-xs font-bold text-[#1E1B24]">
+                        What this video is about
+                      </h4>
+                      <p className="mt-2 text-sm leading-relaxed text-[#3E394A]">
+                        {video.summary.overview}
+                      </p>
+                    </div>
+
+                    <div>
+                      <h4 className="font-pixel flex items-center gap-1.5 text-xs font-bold text-[#1E1B24]">
+                        <ListChecks className="h-4 w-4 text-[#2B7A78]" />
+                        Key points
+                      </h4>
+                      {video.summary.keyPoints.length === 0 ? (
+                        <p className="mt-1.5 text-sm text-[#575163]">
+                          No key points extracted.
+                        </p>
+                      ) : (
+                        <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-[#3E394A]">
+                          {video.summary.keyPoints.map((point, index) => (
+                            <li key={index}>{point}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </div>
+                ) : generatingSummary ? (
+                  <div className="pixel-box-sm bg-[#D5ECEA] p-4">
+                    <Spinner label="Generating video overview..." />
+                  </div>
+                ) : video.status === 'COMPLETED' && segments.length > 0 ? (
+                  <div className="space-y-3">
+                    <p className="text-sm text-[#575163]">
+                      No overview generated for this video yet.
+                    </p>
+                    <Button
+                      size="sm"
+                      onClick={() => void handleGenerateSummary()}
+                    >
+                      <Sparkles className="h-3.5 w-3.5" />
+                      Generate overview
+                    </Button>
+                  </div>
+                ) : (
+                  <p className="text-sm text-[#575163]">
+                    Overview will appear automatically once transcription finishes.
+                  </p>
+                )}
+              </div>
+            ) : (
+              <TranscriptTimeline
+                segments={segments}
+                activeSegmentId={activeSegment?.id}
+                onSeek={playerSrc ? handleSeek : undefined}
+                onSpeak={speakText}
+                title={video.title}
+              />
+            )}
           </CardContent>
         </Card>
       </div>

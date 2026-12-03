@@ -1,8 +1,9 @@
-import { apiClient, apiDelete, apiGet, apiPost } from '@/lib/api-client';
+import { API_V1_URL, apiClient, apiDelete, apiGet, apiPost } from '@/lib/api-client';
 import type {
   ProcessingStatus,
   VideoDetail,
   VideoListResponse,
+  VideoSummary,
 } from '@/types/api';
 
 export interface UploadVideoPayload {
@@ -64,4 +65,12 @@ export async function getVideoVoiceBlob(videoId: string): Promise<Blob> {
     timeout: 60_000,
   });
   return response.data as Blob;
+}
+
+export async function generateVideoSummary(videoId: string): Promise<VideoSummary> {
+  return apiPost<VideoSummary>(`/videos/${videoId}/summary`);
+}
+
+export function getVideoStreamUrl(videoId: string, token: string): string {
+  return `${API_V1_URL}/videos/${videoId}/file?token=${encodeURIComponent(token)}`;
 }

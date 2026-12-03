@@ -46,6 +46,15 @@ export interface TranscriptSegment {
   createdAt?: string;
 }
 
+export interface VideoSummary {
+  id: string;
+  videoId: string;
+  overview: string;
+  keyPoints: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface VideoDetail {
   id: string;
   userId: string;
@@ -61,6 +70,7 @@ export interface VideoDetail {
   createdAt: string;
   updatedAt: string;
   segments?: TranscriptSegment[];
+  summary?: VideoSummary | null;
 }
 
 export interface VideoListResponse {
