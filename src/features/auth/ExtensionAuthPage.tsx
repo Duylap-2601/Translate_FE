@@ -12,8 +12,10 @@ export function ExtensionAuthPage() {
   const accessToken = useAuthStore((state) => state.accessToken);
   const userEmail = useAuthStore((state) => state.user?.email ?? null);
   const [error, setError] = useState<string | null>(null);
+  const [syncing, setSyncing] = useState(false);
   const [syncedEmail, setSyncedEmail] = useState<string | null>(null);
   const [googleAvailable, setGoogleAvailable] = useState<boolean | null>(null);
+  const [retryTick, setRetryTick] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -32,21 +34,24 @@ export function ExtensionAuthPage() {
   useEffect(() => {
     if (!accessToken || !userEmail) return;
     let cancelled = false;
+    setSyncing(true);
+    setError(null);
     void syncSessionToExtension(userEmail).then((ok) => {
       if (cancelled) return;
+      setSyncing(false);
       if (ok) {
         setSyncedEmail(userEmail);
         window.setTimeout(() => {
           window.close();
         }, 700);
       } else {
-        setError('Could not sync session to the extension. Try signing in again.');
+        setError('Could not sync session to the extension. Try again once the backend finishes deploying.');
       }
     });
     return () => {
       cancelled = true;
     };
-  }, [accessToken, userEmail]);
+  }, [accessToken, userEmail, retryTick]);
 
   return (
     <div className="flex min-h-screen items-center justify-center px-4 py-8">
@@ -91,7 +96,21 @@ export function ExtensionAuthPage() {
                 </p>
               </div>
 
-              {error ? <Alert variant="danger">{error}</Alert> : null}
+              {error ? (
+                <div className="space-y-2">
+                  <Alert variant="danger">{error}</Alert>
+                  {accessToken && userEmail ? (
+                    <Button
+                      type="button"
+                      className="w-full"
+                      disabled={syncing}
+                      onClick={() => setRetryTick((n) => n + 1)}
+                    >
+                      {syncing ? 'Syncing...' : `Retry sync as ${userEmail}`}
+                    </Button>
+                  ) : null}
+                </div>
+              ) : null}
 
               {googleAvailable === null ? (
                 <p className="text-xs text-[#575163]">
@@ -107,10 +126,7 @@ export function ExtensionAuthPage() {
               <GoogleSignInButton
                 showDivider={false}
                 onSuccess={() => {
-                  const email = useAuthStore.getState().user?.email;
-                  if (email) {
-                    setSyncedEmail(email);
-                  }
+                  setError(null);
                 }}
                 onError={(message) => setError(message)}
               />
