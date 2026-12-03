@@ -1,0 +1,8 @@
+node_modules
+dist
+.agents
+.env
+.env.local
+.env.production
+*.tsbuildinfo
+coverage

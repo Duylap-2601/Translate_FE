@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --px-canvas: #e6e2d3;
+  --px-grid-line: #dad4c0;
+  --px-surface: #faf7ed;
+  --px-panel: #d6d0bc;
+  --px-ink: #1e1b24;
+  --px-muted: #575163;
+  --px-primary: #2b7a78;
+  --px-primary-hover: #21615f;
+  --px-primary-soft: #d5ecea;
+  --px-gold: #e09f3e;
+  --px-live: #c94242;
+  --px-success: #3b8754;
+}
+
+@layer base {
+  body {
+    background-color: var(--px-canvas);
+    color: var(--px-ink);
+    font-family:
+      'Plus Jakarta Sans',
+      ui-sans-serif,
+      system-ui,
+      -apple-system,
+      sans-serif;
+  }
+
+  .pixel-grid-bg {
+    background-color: var(--px-canvas);
+    background-image:
+      linear-gradient(to right, var(--px-grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--px-grid-line) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  .font-pixel {
+    font-family: 'Silkscreen', 'JetBrains Mono', monospace;
+    letter-spacing: -0.02em;
+  }
+
+  .font-mono-time {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pixel-box {
+    border: 2px solid var(--px-ink);
+    background-color: var(--px-surface);
+    box-shadow: 4px 4px 0 0 var(--px-ink);
+  }
+
+  .pixel-box-sm {
+    border: 2px solid var(--px-ink);
+    background-color: var(--px-surface);
+    box-shadow: 2px 2px 0 0 var(--px-ink);
+  }
+
+  .pixel-inset {
+    border: 2px solid var(--px-ink);
+    background-color: var(--px-canvas);
+    box-shadow: inset 2px 2px 0 0 #c5bfa8;
+  }
+
+  .pixel-btn {
+    border: 2px solid var(--px-ink);
+    box-shadow: 3px 3px 0 0 var(--px-ink);
+    transition:
+      transform 80ms steps(2),
+      box-shadow 80ms steps(2),
+      background-color 80ms steps(2);
+  }
+
+  .pixel-btn:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 0 var(--px-ink);
+  }
+
+  .pixel-btn:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 0 var(--px-ink);
+  }
+
+  .pixel-btn:disabled {
+    box-shadow: 2px 2px 0 0 #7b7588;
+    border-color: #575163;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

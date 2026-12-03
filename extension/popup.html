@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      }
+      body {
+        width: 300px;
+        margin: 0;
+        padding: 14px;
+        background: #faf7ed;
+        color: #1e1b24;
+      }
+      h1 {
+        font-size: 14px;
+        margin: 0 0 2px;
+      }
+      p.sub {
+        margin: 0 0 12px;
+        font-size: 11px;
+        color: #575163;
+      }
+      label {
+        display: block;
+        font-size: 11px;
+        font-weight: 600;
+        margin: 10px 0 4px;
+      }
+      input,
+      select {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 6px 8px;
+        border: 2px solid #1e1b24;
+        border-radius: 6px;
+        font-size: 12px;
+        background: #fff;
+      }
+      button {
+        width: 100%;
+        margin-top: 12px;
+        padding: 8px;
+        border: 2px solid #1e1b24;
+        border-radius: 6px;
+        font-weight: 700;
+        cursor: pointer;
+        background: #2b7a78;
+        color: #faf7ed;
+      }
+      button.stop {
+        background: #c94242;
+      }
+      #status {
+        margin-top: 10px;
+        font-size: 11px;
+        min-height: 16px;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+      }
+      .row > div {
+        flex: 1;
+      }
+      a.help {
+        font-size: 10px;
+        color: #2b7a78;
+      }
+      .stat-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        padding: 3px 0;
+        border-bottom: 1px dashed rgba(30, 27, 36, 0.18);
+      }
+      .stat-row strong {
+        font-variant-numeric: tabular-nums;
+      }
+      .auth-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 10px;
+        padding: 8px 10px;
+        border: 2px solid #1e1b24;
+        border-radius: 6px;
+        background: #d5ecea;
+      }
+      .auth-label {
+        font-size: 10px;
+        font-weight: 700;
+        color: #174e4c;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .auth-email {
+        font-size: 12px;
+        font-weight: 600;
+        color: #1e1b24;
+        word-break: break-all;
+      }
+      .link-btn {
+        width: auto;
+        margin: 0;
+        padding: 4px 8px;
+        font-size: 10px;
+        font-weight: 600;
+        background: #faf7ed;
+        color: #7e2121;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>LinguaFlow subtitles</h1>
+    <p class="sub">Bilingual captions for YouTube &amp; Facebook.</p>
+
+    <label for="apiUrl">Backend URL</label>
+    <input id="apiUrl" type="text" placeholder="http://localhost:3000" />
+
+    <div id="authPanel">
+      <div id="loginForm">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="username" placeholder="you@example.com" />
+
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" placeholder="Your password" />
+
+        <button id="signIn" style="background:#e09f3e;color:#1e1b24">Sign in</button>
+      </div>
+
+      <div id="signedInView" style="display:none">
+        <div class="auth-card">
+          <div>
+            <div class="auth-label">Signed in</div>
+            <div id="signedInEmail" class="auth-email"></div>
+          </div>
+          <button id="signOut" class="link-btn">Sign out</button>
+        </div>
+      </div>
+    </div>
+    <div id="authState" class="help"></div>
+
+    <div class="row">
+      <div>
+        <label for="sourceLanguage">Spoken</label>
+        <select id="sourceLanguage">
+          <option value="">Auto-detect</option>
+          <option value="en">English</option>
+          <option value="vi">Vietnamese</option>
+          <option value="ja">Japanese</option>
+          <option value="ko">Korean</option>
+          <option value="zh">Chinese</option>
+          <option value="fr">French</option>
+          <option value="de">German</option>
+          <option value="es">Spanish</option>
+          <option value="th">Thai</option>
+        </select>
+      </div>
+      <div>
+        <label for="targetLanguage">Translate to</label>
+        <select id="targetLanguage">
+          <option value="vi">Vietnamese</option>
+          <option value="en">English</option>
+          <option value="ja">Japanese</option>
+          <option value="ko">Korean</option>
+          <option value="zh">Chinese</option>
+          <option value="fr">French</option>
+          <option value="de">German</option>
+          <option value="es">Spanish</option>
+          <option value="th">Thai</option>
+        </select>
+      </div>
+    </div>
+
+    <button id="toggle">Start subtitles</button>
+    <div id="status"></div>
+
+    <div id="stats" style="margin-top:12px;border-top:2px solid #1e1b24;padding-top:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong style="font-size:11px">Usage (this browser)</strong>
+        <button id="resetStats" style="width:auto;margin:0;padding:2px 8px;font-size:10px;background:#faf7ed;color:#1e1b24;font-weight:600">Reset</button>
+      </div>
+      <div class="stat-row"><span>Requests / min</span><strong id="stRpm">0</strong></div>
+      <div class="stat-row"><span>This session (audio)</span><strong id="stSession">0.00 min</strong></div>
+      <div class="stat-row"><span>All time (audio)</span><strong id="stTotal">0.00 min</strong></div>
+      <div class="stat-row"><span>Chunks sent</span><strong id="stChunks">0</strong></div>
+      <div class="stat-row"><span>Errors</span><strong id="stErrors">0</strong></div>
+      <div id="stLastError" class="help" style="margin-top:4px"></div>
+      <div class="stat-row"><span>Audio level</span><strong id="stAudio">—</strong></div>
+      <p class="sub" style="margin:8px 0 0">
+        Watch this while a video plays. Keep Requests/min under your AI
+        provider's limit (check its docs — limits change often).
+      </p>
+    </div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

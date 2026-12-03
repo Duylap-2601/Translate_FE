@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "LinguaFlow — Live Bilingual Subtitles",
+  "version": "0.1.0",
+  "description": "Real-time bilingual subtitles for YouTube and Facebook videos you are watching.",
+  "minimum_chrome_version": "116",
+  "permissions": ["tabCapture", "offscreen", "scripting", "activeTab", "storage"],
+  "host_permissions": [
+    "http://localhost:3000/*",
+    "http://127.0.0.1:3000/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "service-worker.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "LinguaFlow subtitles",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*", "https://m.youtube.com/*", "https://www.facebook.com/*", "https://m.facebook.com/*"],
+      "js": ["content-script.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["offscreen.html", "pcm-processor.js"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}
