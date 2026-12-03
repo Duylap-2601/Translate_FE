@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { API_BASE_URL, ApiClientError } from '@/lib/api-client';
 import { useAuthStore } from '@/stores/auth.store';
-import { createExtensionTokenFromSession } from './auth.api';
+import { createExtensionTokenFromSession, fetchCurrentUser } from './auth.api';
 
 let inflightSync: Promise<boolean> | null = null;
 
@@ -34,11 +34,20 @@ export async function syncSessionToExtension(email: string): Promise<boolean> {
       broadcastSync(token, email);
       return true;
     })
-    .catch((err) => {
-      const fallbackToken = useAuthStore.getState().accessToken;
-      if (err instanceof ApiClientError && err.statusCode === 404 && fallbackToken) {
-        broadcastSync(fallbackToken, email);
-        return true;
+    .catch(async (err) => {
+      if (err instanceof ApiClientError && err.statusCode === 404) {
+        // Backend does not have `/auth/extension-token/session` yet; ensure the
+        // cached access token is fresh (triggers refresh flow if expired).
+        try {
+          const profile = await fetchCurrentUser();
+          const freshToken = useAuthStore.getState().accessToken;
+          if (freshToken) {
+            broadcastSync(freshToken, profile.email || email);
+            return true;
+          }
+        } catch {
+          return false;
+        }
       }
       return false;
     })
