@@ -74,3 +74,7 @@ export async function generateVideoSummary(videoId: string): Promise<VideoSummar
 export function getVideoStreamUrl(videoId: string, token: string): string {
   return `${API_V1_URL}/videos/${videoId}/file?token=${encodeURIComponent(token)}`;
 }
+
+export async function retryVideoProcessing(videoId: string): Promise<VideoDetail> {
+  return apiPost<VideoDetail>(`/videos/${videoId}/retry`);
+}

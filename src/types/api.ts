@@ -67,6 +67,7 @@ export interface VideoDetail {
   errorMessage: string | null;
   voiceStatus: ProcessingStatus | null;
   voiceAudioKey: string | null;
+  progress?: number | null;
   createdAt: string;
   updatedAt: string;
   segments?: TranscriptSegment[];

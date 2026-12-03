@@ -43,6 +43,7 @@ import {
   getVideo,
   getVideoStreamUrl,
   getVideoVoiceBlob,
+  retryVideoProcessing,
 } from './videos.api';
 
 export function VideoDetailPage() {
@@ -65,6 +66,7 @@ export function VideoDetailPage() {
   const [generatingSummary, setGeneratingSummary] = useState(false);
   const [summaryError, setSummaryError] = useState<string | null>(null);
   const [copiedSummary, setCopiedSummary] = useState(false);
+  const [retrying, setRetrying] = useState(false);
 
   const accessToken = useAuthStore((state) => state.accessToken);
   const localUrl = useLocalMediaStore((state) =>
@@ -257,6 +259,20 @@ export function VideoDetailPage() {
     window.setTimeout(() => setCopiedSummary(false), 1500);
   };
 
+  const handleRetry = async () => {
+    if (!videoId) return;
+    setRetrying(true);
+    setError(null);
+    try {
+      const updated = await retryVideoProcessing(videoId);
+      setVideo(updated);
+    } catch (err) {
+      setError(extractErrorMessage(err, 'Unable to re-queue video processing.'));
+    } finally {
+      setRetrying(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex justify-center py-20">
@@ -281,13 +297,30 @@ export function VideoDetailPage() {
   }
 
   const progressGuess =
+    video.status === 'COMPLETED'
+      ? 100
+      : video.status === 'FAILED'
+        ? 0
+        : typeof video.progress === 'number' && video.progress > 0
+          ? video.progress
+          : video.status === 'QUEUED'
+            ? 10
+            : 25;
+
+  const processingStageLabel =
     video.status === 'QUEUED'
-      ? 15
-      : video.status === 'PROCESSING'
-        ? 60
-        : video.status === 'COMPLETED'
-          ? 100
-          : 0;
+      ? 'Queued for audio extraction...'
+      : progressGuess < 25
+        ? 'Downloading media & extracting audio...'
+        : progressGuess < 55
+          ? 'Transcribing speech (STT)...'
+          : progressGuess < 85
+            ? 'Translating subtitles...'
+            : 'Saving segments & overview...';
+
+  const isStalled =
+    (video.status === 'QUEUED' || video.status === 'PROCESSING') &&
+    Date.now() - new Date(video.updatedAt).getTime() > 90_000;
 
   return (
     <div className="space-y-6">
@@ -348,22 +381,50 @@ export function VideoDetailPage() {
 
       {video.status === 'FAILED' ? (
         <Alert variant="danger" title="Processing failed">
-          {video.errorMessage || 'An unexpected worker error occurred while processing this video.'}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span>
+              {video.errorMessage ||
+                'An unexpected worker error occurred while processing this video.'}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={retrying}
+              onClick={() => void handleRetry()}
+            >
+              <RefreshCw className={cn('h-3.5 w-3.5', retrying && 'animate-spin')} />
+              {retrying ? 'Retrying...' : 'Retry'}
+            </Button>
+          </div>
         </Alert>
       ) : null}
 
       {video.status === 'QUEUED' || video.status === 'PROCESSING' ? (
         <Card>
           <CardContent className="space-y-3 pt-4">
-            <div className="flex items-center justify-between text-sm">
-              <Spinner
-                label={
-                  video.status === 'QUEUED'
-                    ? 'Queued for FFmpeg and transcription...'
-                    : 'Extracting audio and translating...'
-                }
-              />
-              <span className="font-pixel text-[10px] text-[#575163]">Auto-polling</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+              <Spinner label={processingStageLabel} />
+              <div className="flex items-center gap-2">
+                <span className="font-mono-time text-xs font-bold text-[#1E1B24]">
+                  {progressGuess}%
+                </span>
+                <span className="font-pixel text-[10px] text-[#575163]">
+                  Auto-polling
+                </span>
+                {isStalled ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={retrying}
+                    onClick={() => void handleRetry()}
+                  >
+                    <RefreshCw
+                      className={cn('h-3.5 w-3.5', retrying && 'animate-spin')}
+                    />
+                    {retrying ? 'Retrying...' : 'Retry'}
+                  </Button>
+                ) : null}
+              </div>
             </div>
             <Progress value={progressGuess} />
           </CardContent>
