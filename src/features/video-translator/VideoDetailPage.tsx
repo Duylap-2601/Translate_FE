@@ -29,14 +29,13 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Progress } from '@/components/ui/progress';
 import { Spinner } from '@/components/ui/spinner';
 import { TranscriptTimeline } from '@/features/transcript/TranscriptTimeline';
 import { getLanguageLabel, getSpeechLocale } from '@/lib/languages';
 import { cn, extractErrorMessage, formatDateTime, formatDurationMs, formatFileSize } from '@/lib/utils';
 import { useAuthStore } from '@/stores/auth.store';
 import { useLocalMediaStore } from '@/stores/local-media.store';
-import type { VideoDetail } from '@/types/api';
+import type { RealtimeProcessingProgressPayload, VideoDetail } from '@/types/api';
 import {
   generateVideoSummary,
   generateVideoVoice,
@@ -45,6 +44,8 @@ import {
   getVideoVoiceBlob,
   retryVideoProcessing,
 } from './videos.api';
+import { ProcessingStatusCard } from './ProcessingStatusCard';
+import { mergeFetchedVideo, useVideoProcessing } from './useVideoProcessing';
 
 export function VideoDetailPage() {
   const { videoId } = useParams<{ videoId: string }>();
@@ -84,7 +85,8 @@ export function VideoDetailPage() {
     if (!videoId) return;
     try {
       const detail = await getVideo(videoId);
-      setVideo(detail);
+      // A poll must never lower the bar below an event that arrived first.
+      setVideo((prev) => mergeFetchedVideo(prev, detail));
       setError(null);
 
       if (detail.voiceStatus === 'COMPLETED' && detail.voiceAudioKey) {
@@ -109,21 +111,22 @@ export function VideoDetailPage() {
     void loadVideo();
   }, [loadVideo]);
 
-  useEffect(() => {
-    if (!video) return;
-    const isVideoPending =
-      video.status === 'QUEUED' || video.status === 'PROCESSING';
-    const isVoicePending =
-      video.voiceStatus === 'QUEUED' || video.voiceStatus === 'PROCESSING';
+  const isVideoPending =
+    video?.status === 'QUEUED' || video?.status === 'PROCESSING';
+  const isVoicePending =
+    video?.voiceStatus === 'QUEUED' || video?.voiceStatus === 'PROCESSING';
 
+  // BR-011: the 10 s poll stays authoritative while either pipeline is pending
+  // and stops as soon as both reach a terminal state.
+  useEffect(() => {
     if (!isVideoPending && !isVoicePending) return;
 
     const timer = window.setInterval(() => {
       void loadVideo();
-    }, 3000);
+    }, 10_000);
 
     return () => window.clearInterval(timer);
-  }, [video, loadVideo]);
+  }, [isVideoPending, isVoicePending, loadVideo]);
 
   const segments = video?.segments ?? [];
 
@@ -265,13 +268,41 @@ export function VideoDetailPage() {
     setError(null);
     try {
       const updated = await retryVideoProcessing(videoId);
-      setVideo(updated);
+      setVideo((prev) => mergeFetchedVideo(prev, updated));
     } catch (err) {
       setError(extractErrorMessage(err, 'Unable to re-queue video processing.'));
     } finally {
       setRetrying(false);
     }
   };
+
+  const handleProcessingProgress = useCallback(
+    (payload: RealtimeProcessingProgressPayload) => {
+      setVideo((prev) =>
+        prev
+          ? {
+              ...prev,
+              progress: payload.progress,
+              stage: payload.stage,
+              status: payload.status,
+            }
+          : prev,
+      );
+
+      // A terminal event triggers exactly one refetch so the transcript,
+      // segments and errorMessage arrive without waiting for the next poll.
+      if (payload.status === 'COMPLETED' || payload.status === 'FAILED') {
+        void loadVideo();
+      }
+    },
+    [loadVideo],
+  );
+
+  useVideoProcessing({
+    videoId,
+    enabled: isVideoPending,
+    onProgress: handleProcessingProgress,
+  });
 
   if (loading) {
     return (
@@ -295,32 +326,6 @@ export function VideoDetailPage() {
       </div>
     );
   }
-
-  const progressGuess =
-    video.status === 'COMPLETED'
-      ? 100
-      : video.status === 'FAILED'
-        ? 0
-        : typeof video.progress === 'number' && video.progress > 0
-          ? video.progress
-          : video.status === 'QUEUED'
-            ? 10
-            : 25;
-
-  const processingStageLabel =
-    video.status === 'QUEUED'
-      ? 'Queued for audio extraction...'
-      : progressGuess < 25
-        ? 'Downloading media & extracting audio...'
-        : progressGuess < 55
-          ? 'Transcribing speech (STT)...'
-          : progressGuess < 85
-            ? 'Translating subtitles...'
-            : 'Saving segments & overview...';
-
-  const isStalled =
-    (video.status === 'QUEUED' || video.status === 'PROCESSING') &&
-    Date.now() - new Date(video.updatedAt).getTime() > 90_000;
 
   return (
     <div className="space-y-6">
@@ -400,35 +405,11 @@ export function VideoDetailPage() {
       ) : null}
 
       {video.status === 'QUEUED' || video.status === 'PROCESSING' ? (
-        <Card>
-          <CardContent className="space-y-3 pt-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-              <Spinner label={processingStageLabel} />
-              <div className="flex items-center gap-2">
-                <span className="font-mono-time text-xs font-bold text-[#1E1B24]">
-                  {progressGuess}%
-                </span>
-                <span className="font-pixel text-[10px] text-[#575163]">
-                  Auto-polling
-                </span>
-                {isStalled ? (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={retrying}
-                    onClick={() => void handleRetry()}
-                  >
-                    <RefreshCw
-                      className={cn('h-3.5 w-3.5', retrying && 'animate-spin')}
-                    />
-                    {retrying ? 'Retrying...' : 'Retry'}
-                  </Button>
-                ) : null}
-              </div>
-            </div>
-            <Progress value={progressGuess} />
-          </CardContent>
-        </Card>
+        <ProcessingStatusCard
+          status={video.status}
+          stage={video.stage}
+          progress={video.progress}
+        />
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-12">

@@ -1,5 +1,21 @@
 export type ProcessingStatus = 'QUEUED' | 'PROCESSING' | 'COMPLETED' | 'FAILED';
 
+export type ProcessingStage =
+  | 'queued'
+  | 'extracting_audio'
+  | 'transcribing'
+  | 'translating'
+  | 'persisting'
+  | 'completed'
+  | 'failed';
+
+export type ProcessingErrorCode =
+  | 'MEDIA_EXTRACT_FAILED'
+  | 'STT_FAILED'
+  | 'TRANSLATION_FAILED'
+  | 'PERSIST_FAILED'
+  | 'UNKNOWN';
+
 export type MeetingStatus = 'SCHEDULED' | 'RECORDING' | 'COMPLETED' | 'FAILED';
 
 export type SessionType = 'MEETING' | 'TAB';
@@ -67,7 +83,11 @@ export interface VideoDetail {
   errorMessage: string | null;
   voiceStatus: ProcessingStatus | null;
   voiceAudioKey: string | null;
-  progress?: number | null;
+  progress: number | null;
+  stage: ProcessingStage | null;
+  jobStatus: ProcessingStatus | null;
+  errorCode: ProcessingErrorCode | null;
+  progressUpdatedAt: string | null;
   createdAt: string;
   updatedAt: string;
   segments?: TranscriptSegment[];
@@ -175,9 +195,11 @@ export interface RealtimeTranscriptFinalPayload {
 }
 
 export interface RealtimeProcessingProgressPayload {
+  resourceId: string;
   jobId: string;
   progress: number;
-  resourceId: string;
+  stage: ProcessingStage;
+  status: ProcessingStatus;
 }
 
 export interface RealtimeMeetingStatusPayload {
