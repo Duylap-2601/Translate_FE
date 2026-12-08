@@ -11,7 +11,7 @@ export interface UploadVideoPayload {
   title?: string;
   sourceLanguage?: string;
   targetLanguage: string;
-  onUploadProgress?: (percent: number) => void;
+  onUploadProgress?: (percent: number, loadedBytes: number) => void;
 }
 
 export async function uploadVideo(payload: UploadVideoPayload): Promise<VideoDetail> {
@@ -29,10 +29,82 @@ export async function uploadVideo(payload: UploadVideoPayload): Promise<VideoDet
     timeout: 0,
     onUploadProgress: (event) => {
       if (event.total && payload.onUploadProgress) {
-        payload.onUploadProgress(Math.round((event.loaded * 100) / event.total));
+        payload.onUploadProgress(
+          Math.round((event.loaded * 100) / event.total),
+          event.loaded,
+        );
       }
     },
   });
+}
+
+export interface MultipartInitResponse {
+  key: string;
+  uploadId: string;
+  partSize: number;
+  expiresInSeconds: number;
+  maxFileSizeMb: number;
+}
+
+export interface MultipartPartPresign {
+  partNumber: number;
+  url: string;
+  expiresInSeconds: number;
+}
+
+export interface MultipartUploadedPart {
+  partNumber: number;
+  etag: string;
+}
+
+export interface CompleteMultipartUploadInput {
+  key: string;
+  uploadId: string;
+  parts: MultipartUploadedPart[];
+  filename?: string;
+  title?: string;
+  sourceLanguage?: string;
+  targetLanguage: string;
+}
+
+export interface UploadConfig {
+  directUpload: boolean;
+  maxFileSizeMb: number;
+}
+
+/** Whether direct uploads are available and the server's size limit. */
+export function getUploadConfig(): Promise<UploadConfig> {
+  return apiGet<UploadConfig>('/videos/uploads/config');
+}
+
+/** Start a direct-to-bucket upload (S3/R2). Throws 400 on local storage. */
+export function initMultipartUpload(input: {
+  filename: string;
+  sizeBytes?: number;
+  contentType?: string;
+}): Promise<MultipartInitResponse> {
+  return apiPost<MultipartInitResponse>('/videos/uploads/init', input);
+}
+
+export function presignUploadPart(input: {
+  key: string;
+  uploadId: string;
+  partNumber: number;
+}): Promise<MultipartPartPresign> {
+  return apiPost<MultipartPartPresign>('/videos/uploads/presign-part', input);
+}
+
+export function completeMultipartUpload(
+  input: CompleteMultipartUploadInput,
+): Promise<VideoDetail> {
+  return apiPost<VideoDetail>('/videos/uploads/complete', input);
+}
+
+export function abortMultipartUpload(input: {
+  key: string;
+  uploadId: string;
+}): Promise<{ aborted: true }> {
+  return apiPost<{ aborted: true }>('/videos/uploads/abort', input);
 }
 
 export async function listVideos(params?: {

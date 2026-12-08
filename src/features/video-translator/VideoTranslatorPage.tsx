@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FileVideo, UploadCloud } from 'lucide-react';
-import { useEffect, useState, type ChangeEvent, type DragEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 import { LanguageSelect } from '@/components/shared/LanguageSelect';
@@ -20,15 +20,11 @@ import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
 import { Spinner } from '@/components/ui/spinner';
 import { getLanguageLabel } from '@/lib/languages';
-import {
-  cn,
-  extractErrorMessage,
-  formatDateTime,
-  formatFileSize,
-} from '@/lib/utils';
+import { cn, extractErrorMessage, formatDateTime, formatFileSize } from '@/lib/utils';
 import { useLocalMediaStore } from '@/stores/local-media.store';
 import type { VideoDetail } from '@/types/api';
-import { listVideos, uploadVideo } from './videos.api';
+import { listVideos, getUploadConfig } from './videos.api';
+import { uploadVideoWithFallback } from './direct-upload';
 import {
   ALLOWED_VIDEO_EXTENSIONS,
   MAX_UPLOAD_SIZE_MB,
@@ -41,6 +37,9 @@ export function VideoTranslatorPage() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [uploadPercent, setUploadPercent] = useState<number>(0);
+  const [uploadSpeed, setUploadSpeed] = useState<number>(0);
+  const [maxUploadMb, setMaxUploadMb] = useState<number>(MAX_UPLOAD_SIZE_MB);
+  const lastProgressSample = useRef<{ loaded: number; at: number } | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [recentVideos, setRecentVideos] = useState<VideoDetail[]>([]);
@@ -79,8 +78,20 @@ export function VideoTranslatorPage() {
     };
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    getUploadConfig()
+      .then((config) => {
+        if (!cancelled) setMaxUploadMb(config.maxFileSizeMb);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const pickFile = (file: File | null) => {
-    const validationError = validateMediaFile(file);
+    const validationError = validateMediaFile(file, maxUploadMb);
     setFileError(validationError);
     if (validationError || !file) {
       setSelectedFile(null);
@@ -103,8 +114,22 @@ export function VideoTranslatorPage() {
     pickFile(event.dataTransfer.files?.[0] ?? null);
   };
 
+  const handleUploadProgress = (percent: number, loadedBytes: number) => {
+    setUploadPercent(percent);
+
+    const now = Date.now();
+    const previous = lastProgressSample.current;
+    if (previous && now > previous.at && loadedBytes > previous.loaded) {
+      const current = ((loadedBytes - previous.loaded) * 1000) / (now - previous.at);
+      setUploadSpeed((previousSpeed) =>
+        previousSpeed > 0 ? previousSpeed * 0.7 + current * 0.3 : current,
+      );
+    }
+    lastProgressSample.current = { loaded: loadedBytes, at: now };
+  };
+
   const onSubmit = async (values: UploadVideoFormValues) => {
-    const validationError = validateMediaFile(selectedFile);
+    const validationError = validateMediaFile(selectedFile, maxUploadMb);
     if (validationError || !selectedFile) {
       setFileError(validationError ?? 'Select a media file first.');
       return;
@@ -112,13 +137,15 @@ export function VideoTranslatorPage() {
 
     setServerError(null);
     setUploadPercent(0);
+    setUploadSpeed(0);
+    lastProgressSample.current = null;
     try {
-      const video = await uploadVideo({
+      const video = await uploadVideoWithFallback({
         file: selectedFile,
         title: values.title,
         sourceLanguage: values.sourceLanguage,
         targetLanguage: values.targetLanguage,
-        onUploadProgress: setUploadPercent,
+        onProgress: handleUploadProgress,
       });
       registerVideoFile(video.id, selectedFile);
       navigate(`/video-translator/${video.id}`);
@@ -139,7 +166,7 @@ export function VideoTranslatorPage() {
           <CardHeader>
             <CardTitle>Upload media</CardTitle>
             <CardDescription>
-              Accepts {ALLOWED_VIDEO_EXTENSIONS.join(', ')} up to {MAX_UPLOAD_SIZE_MB} MB.
+              Accepts {ALLOWED_VIDEO_EXTENSIONS.join(', ')} up to {maxUploadMb} MB.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -160,10 +187,7 @@ export function VideoTranslatorPage() {
                     isDragging ? 'bg-[#D5ECEA]' : 'bg-[#E6E2D3] hover:bg-[#D6D0BC]',
                   )}
                 >
-                  <UploadCloud
-                    className="h-8 w-8 text-[#2B7A78]"
-                    aria-hidden="true"
-                  />
+                  <UploadCloud className="h-8 w-8 text-[#2B7A78]" aria-hidden="true" />
                   {selectedFile ? (
                     <div className="mt-3 space-y-1">
                       <p className="text-sm font-semibold text-[#1E1B24]">
@@ -196,9 +220,7 @@ export function VideoTranslatorPage() {
                   />
                 </label>
                 {fileError ? (
-                  <p className="mt-1.5 text-xs font-medium text-[#C94242]">
-                    {fileError}
-                  </p>
+                  <p className="mt-1.5 text-xs font-medium text-[#C94242]">{fileError}</p>
                 ) : null}
               </div>
 
@@ -239,7 +261,10 @@ export function VideoTranslatorPage() {
                 <div className="pixel-box-sm space-y-2 bg-[#D5ECEA] p-3.5">
                   <div className="font-pixel flex items-center justify-between text-[11px] text-[#163D3B]">
                     <span>Uploading media</span>
-                    <span className="font-mono-time">{uploadPercent}%</span>
+                    <span className="font-mono-time">
+                      {uploadSpeed > 0 ? `${formatFileSize(uploadSpeed)}/s · ` : ''}
+                      {uploadPercent}%
+                    </span>
                   </div>
                   <Progress value={uploadPercent} />
                 </div>
