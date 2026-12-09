@@ -23,6 +23,18 @@ const errorsEl = $('stErrors');
 const lastErrorEl = $('stLastError');
 const audioEl = $('stAudio');
 const resetBtn = $('resetStats');
+const captionModeEl = $('captionMode');
+const sourcePillEl = $('sourcePill');
+const MODES = ['auto', 'speech', 'music'];
+
+/** Map a GET_STATE snapshot to the header pill label (UAC-2). */
+function sourcePillText(state) {
+  if (!state?.running) return 'Ready';
+  const source = state.activeSource;
+  if (source === 'youtube-cc' || source === 'YouTube CC') return 'YouTube CC';
+  if (source === 'lrclib' || source === 'Synced Lyrics') return 'Synced Lyrics';
+  return state.activeMode === 'music' ? 'Live STT · Music' : 'Live STT';
+}
 
 let running = false;
 let token = '';
@@ -30,6 +42,9 @@ let savedEmail = '';
 let apiUrl = DEFAULT_API_URL;
 let settingsLoaded = false;
 let statsTimer = null;
+// Set once the user edits the caption-mode select; stops the live state poll
+// from reverting their choice while a session runs.
+let captionModeDirty = false;
 
 function resolveApiUrl(stored) {
   const trimmed = (stored || '').trim().replace(/\/$/, '');
@@ -59,6 +74,7 @@ function renderAuthUi() {
     authStateEl.textContent = '';
   }
   toggleBtn.disabled = !loggedIn;
+  captionModeEl.disabled = !loggedIn;
 }
 
 async function loadSettings() {
@@ -68,6 +84,8 @@ async function loadSettings() {
     'email',
     'targetLanguage',
     'sourceLanguage',
+    'captionMode',
+    'mode',
   ]);
   apiUrl = resolveApiUrl(s.apiUrl);
   if (s.apiUrl !== apiUrl) {
@@ -77,6 +95,11 @@ async function loadSettings() {
   savedEmail = s.email || '';
   targetEl.value = s.targetLanguage || 'vi';
   sourceEl.value = s.sourceLanguage || '';
+  captionModeEl.value = MODES.includes(s.captionMode)
+    ? s.captionMode
+    : MODES.includes(s.mode)
+      ? s.mode
+      : 'auto';
   if (!token && savedEmail) {
     // Convenience: prefill the email so the user only types the password.
     emailEl.value = savedEmail;
@@ -86,15 +109,20 @@ async function loadSettings() {
 }
 
 /**
- * Persist user choices. Only writes the token when we actually have one, so a
+ * Persist user choices. `captionMode` is only written when explicitly
+ * requested so an unrelated save (language change, etc.) cannot overwrite the
+ * mode the user picked. Only writes the token when we actually have one, so a
  * stale in-memory value can never wipe a stored token.
  */
-async function saveSettings() {
+async function saveSettings(includeCaptionMode = false) {
   const payload = {
     apiUrl,
     targetLanguage: targetEl.value,
     sourceLanguage: sourceEl.value,
   };
+  if (includeCaptionMode) {
+    payload.captionMode = captionModeEl.value;
+  }
   if (token) {
     payload.token = token;
     payload.email = savedEmail;
@@ -106,6 +134,13 @@ async function refreshStats() {
   try {
     const s = await chrome.runtime.sendMessage({ type: 'GET_STATE' });
     if (!s) return;
+    sourcePillEl.textContent = sourcePillText(s);
+    // While running, reflect the effective mode the service worker reports so
+    // the select shows what is actually playing (UAC-2); idle keeps the
+    // user's stored preference.
+    if (!captionModeDirty && s.running && MODES.includes(s.activeMode)) {
+      captionModeEl.value = s.activeMode;
+    }
     rpmEl.textContent = String(s.requestsPerMin ?? 0);
     rpmEl.style.color = (s.requestsPerMin ?? 0) > 30 ? '#C94242' : '#1E1B24';
     sessionEl.textContent = `${(s.sessionAudioMin ?? 0).toFixed(2)} min`;
@@ -206,11 +241,12 @@ signOutBtn.addEventListener('click', async () => {
 
 toggleBtn.addEventListener('click', async () => {
   if (!settingsLoaded) await loadSettings();
-  await saveSettings();
+  await saveSettings(!running);
   if (!token) {
     setStatus('Sign in first.');
     return;
   }
+  if (!running) captionModeDirty = false;
   setStatus(running ? 'Stopping...' : 'Starting...');
   try {
     if (running) {
@@ -234,6 +270,11 @@ toggleBtn.addEventListener('click', async () => {
 // Dropdown changes persist immediately, without touching the token.
 sourceEl.addEventListener('change', () => void saveSettings());
 targetEl.addEventListener('change', () => void saveSettings());
+captionModeEl.addEventListener('change', () => {
+  // Remember that the user chose this mode so the poll cannot revert it.
+  captionModeDirty = true;
+  void saveSettings(true);
+});
 
 // Reflect auth synced from the web app or Google sign-in popup immediately.
 chrome.storage.onChanged.addListener((changes, areaName) => {
@@ -243,6 +284,10 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
   }
   if (changes.email) {
     savedEmail = changes.email.newValue || '';
+  }
+  if (changes.captionMode) {
+    const next = changes.captionMode.newValue;
+    if (!captionModeDirty && MODES.includes(next)) captionModeEl.value = next;
   }
   if (changes.token) {
     token = changes.token.newValue || '';

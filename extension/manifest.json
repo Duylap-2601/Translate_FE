@@ -20,7 +20,7 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://www.youtube.com/*", "https://m.youtube.com/*", "https://www.facebook.com/*", "https://m.facebook.com/*"],
+      "matches": ["https://www.youtube.com/*", "https://m.youtube.com/*", "https://music.youtube.com/*", "https://www.facebook.com/*", "https://m.facebook.com/*"],
       "js": ["content-script.js"],
       "run_at": "document_idle"
     },
@@ -34,6 +34,14 @@
     {
       "resources": ["offscreen.html", "pcm-processor.js"],
       "matches": ["<all_urls>"]
+    },
+    {
+      "resources": ["caption-probe.js"],
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://m.youtube.com/*",
+        "https://music.youtube.com/*"
+      ]
     }
   ]
 }

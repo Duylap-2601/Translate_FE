@@ -17,6 +17,12 @@ let rmsTimer = null;
 let workletNode = null;
 let streamAudioCtx = null;
 let diagTimer = null;
+// Music Mode (D-003 / BR-009): bandpass nodes that filter only the STT feed.
+// `playbackEl` always keeps the raw captured stream, so the user still hears
+// unfiltered audio.
+let bandpassNode = null;
+let filterDest = null;
+let filterCtx = null;
 
 // Speech detection tuning.
 const SILENCE_RMS = 0.006; // below this the chunk is treated as silence
@@ -53,6 +59,26 @@ function stopEverything() {
     workletNode.port.onmessage = null;
     workletNode.disconnect();
     workletNode = null;
+  }
+  if (bandpassNode) {
+    try {
+      bandpassNode.disconnect();
+    } catch {
+      /* ignore */
+    }
+    bandpassNode = null;
+  }
+  if (filterDest) {
+    try {
+      filterDest.disconnect();
+    } catch {
+      /* ignore */
+    }
+    filterDest = null;
+  }
+  if (filterCtx) {
+    filterCtx.close().catch(() => {});
+    filterCtx = null;
   }
   if (streamAudioCtx) {
     streamAudioCtx.close().catch(() => {});
@@ -146,7 +172,7 @@ function vadIsLive() {
   );
 }
 
-function startRecording(streamId, chunkMs, startedAt) {
+function startRecording(streamId, chunkMs, startedAt, mode) {
   stopEverything();
 
   const stream = navigator.mediaDevices.getUserMedia({
@@ -181,6 +207,37 @@ function startRecording(streamId, chunkMs, startedAt) {
       /* VAD is best-effort; fall back to sending all chunks */
     }
 
+    // Music Mode (D-003 / BR-009): filter the audio that reaches the STT
+    // branch only. A bandpass helps STT isolate vocals over instrumental
+    // beats; playbackEl above keeps the raw stream so the user hears the
+    // music unfiltered.
+    let sttStream = s;
+    if (mode === 'music') {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        filterCtx = new Ctx();
+        const filterSource = filterCtx.createMediaStreamSource(s);
+        bandpassNode = filterCtx.createBiquadFilter();
+        bandpassNode.type = 'bandpass';
+        bandpassNode.frequency.value = 1100;
+        bandpassNode.Q.value = 0.55;
+        filterDest = filterCtx.createMediaStreamDestination();
+        filterSource.connect(bandpassNode);
+        bandpassNode.connect(filterDest);
+        void filterCtx.resume().catch(() => {});
+        sttStream = filterDest.stream;
+      } catch {
+        // Never lose recording because the filter graph failed; use raw audio.
+        sttStream = s;
+        bandpassNode = null;
+        filterDest = null;
+        if (filterCtx) {
+          filterCtx.close().catch(() => {});
+          filterCtx = null;
+        }
+      }
+    }
+
     const cycleMs = Math.min(chunkMs || MAX_CHUNK_MS, MAX_CHUNK_MS);
 
     const makeRecorder = () => {
@@ -193,8 +250,8 @@ function startRecording(streamId, chunkMs, startedAt) {
       chunkSpeechMs = 0;
 
       const candidate = mimeType
-        ? new MediaRecorder(activeStream, { mimeType })
-        : new MediaRecorder(activeStream);
+        ? new MediaRecorder(sttStream, { mimeType })
+        : new MediaRecorder(sttStream);
       recorder = candidate;
 
       candidate.ondataavailable = (e) => {
@@ -279,7 +336,7 @@ function startRecording(streamId, chunkMs, startedAt) {
   });
 }
 
-function startPcmStreaming(streamId) {
+function startPcmStreaming(streamId, mode) {
   stopEverything();
 
   const stream = navigator.mediaDevices.getUserMedia({
@@ -333,7 +390,18 @@ function startPcmStreaming(streamId) {
         .catch(() => {});
     };
 
-    source.connect(workletNode);
+    if (mode === 'music') {
+      // Music Mode (D-003 / BR-009): bandpass the STT feed only. playbackEl
+      // above still plays the raw captured stream unfiltered.
+      bandpassNode = streamAudioCtx.createBiquadFilter();
+      bandpassNode.type = 'bandpass';
+      bandpassNode.frequency.value = 1100;
+      bandpassNode.Q.value = 0.55;
+      source.connect(bandpassNode);
+      bandpassNode.connect(workletNode);
+    } else {
+      source.connect(workletNode);
+    }
     workletNode.connect(silentGain);
     silentGain.connect(streamAudioCtx.destination);
     await streamAudioCtx.resume().catch(() => {});
@@ -359,7 +427,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message?.target !== 'offscreen') return;
 
   if (message.type === 'START_STREAMING') {
-    startPcmStreaming(message.streamId)
+    startPcmStreaming(message.streamId, message.mode)
       .then(() => sendResponse({ ok: true }))
       .catch((err) => sendResponse({ ok: false, error: String(err?.message ?? err) }));
     return true;
@@ -370,6 +438,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       message.streamId,
       message.chunkMs ?? MAX_CHUNK_MS,
       message.startedAt ?? Date.now(),
+      message.mode,
     )
       .then(() => sendResponse({ ok: true }))
       .catch((err) => sendResponse({ ok: false, error: String(err?.message ?? err) }));
