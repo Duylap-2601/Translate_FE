@@ -60,7 +60,7 @@ export function MeetingSummaryPanel({
         </CardHeader>
         <CardContent>
           {meetingStatus === 'COMPLETED' && hasSegments ? (
-            <div className="pixel-box-sm flex flex-col items-start gap-3 bg-[#D5ECEA] p-4">
+            <div className="flex flex-col items-start gap-3 rounded-xl border border-[#2B7A78]/20 bg-[#D2F5F2]/50 p-4">
               <Spinner label="Generating summary..." />
               {onRefresh ? (
                 <Button variant="outline" size="sm" onClick={onRefresh}>
@@ -100,42 +100,48 @@ export function MeetingSummaryPanel({
         </Button>
       </CardHeader>
       <CardContent className="space-y-5">
-        <div className="max-w-prose">
-          <h4 className="font-pixel text-xs font-bold text-[#1E1B24]">Overview</h4>
+        <div className="max-w-prose rounded-xl border border-[#E5DEC9] bg-[#F4F0E4] p-4">
+          <h4 className="text-xs font-bold tracking-tight text-[#1E1B24]">Overview</h4>
           <p className="mt-1.5 text-sm leading-relaxed text-[#3E394A]">
             {summary.overview}
           </p>
         </div>
 
         <div className="max-w-prose">
-          <h4 className="font-pixel flex items-center gap-1.5 text-xs font-bold text-[#1E1B24]">
+          <h4 className="flex items-center gap-1.5 text-xs font-bold tracking-tight text-[#1E1B24]">
             <ListChecks className="h-4 w-4 text-[#2B7A78]" />
             Key points
           </h4>
           {summary.keyPoints.length === 0 ? (
             <p className="mt-1.5 text-sm text-[#575163]">No key points listed.</p>
           ) : (
-            <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-[#3E394A]">
+            <ul className="mt-2.5 space-y-2 text-sm leading-relaxed text-[#3E394A]">
               {summary.keyPoints.map((point, index) => (
-                <li key={index}>{point}</li>
+                <li key={index} className="flex items-start gap-2.5">
+                  <span
+                    className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#2B7A78]"
+                    aria-hidden="true"
+                  />
+                  <span>{point}</span>
+                </li>
               ))}
             </ul>
           )}
         </div>
 
         <div>
-          <h4 className="font-pixel flex items-center gap-1.5 text-xs font-bold text-[#1E1B24]">
+          <h4 className="flex items-center gap-1.5 text-xs font-bold tracking-tight text-[#1E1B24]">
             <CheckSquare className="h-4 w-4 text-[#2B7A78]" />
             Action items
           </h4>
           {summary.actionItems.length === 0 ? (
             <p className="mt-1.5 text-sm text-[#575163]">No action items identified.</p>
           ) : (
-            <ul className="mt-2 divide-y-2 divide-[#1E1B24] border-2 border-[#1E1B24] bg-[#E6E2D3]">
+            <ul className="mt-2.5 divide-y divide-[#EAE4D4] overflow-hidden rounded-xl border border-[#E5DEC9] bg-[#F4F0E4]">
               {summary.actionItems.map((item, index) => (
                 <li
                   key={index}
-                  className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 text-sm text-[#1E1B24]"
+                  className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-sm text-[#1E1B24]"
                 >
                   <span>{item.description}</span>
                   {item.owner ? <Badge variant="info">{item.owner}</Badge> : null}

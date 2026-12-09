@@ -85,7 +85,6 @@ export function VideoDetailPage() {
     if (!videoId) return;
     try {
       const detail = await getVideo(videoId);
-      // A poll must never lower the bar below an event that arrived first.
       setVideo((prev) => mergeFetchedVideo(prev, detail));
       setError(null);
 
@@ -116,8 +115,6 @@ export function VideoDetailPage() {
   const isVoicePending =
     video?.voiceStatus === 'QUEUED' || video?.voiceStatus === 'PROCESSING';
 
-  // BR-011: the 10 s poll stays authoritative while either pipeline is pending
-  // and stops as soon as both reach a terminal state.
   useEffect(() => {
     if (!isVideoPending && !isVoicePending) return;
 
@@ -289,8 +286,6 @@ export function VideoDetailPage() {
           : prev,
       );
 
-      // A terminal event triggers exactly one refetch so the transcript,
-      // segments and errorMessage arrive without waiting for the next poll.
       if (payload.status === 'COMPLETED' || payload.status === 'FAILED') {
         void loadVideo();
       }
@@ -317,7 +312,7 @@ export function VideoDetailPage() {
       <div className="space-y-4">
         <Link
           to="/video-translator"
-          className="font-pixel inline-flex items-center gap-1.5 text-xs text-[#2B7A78] underline"
+          className="inline-flex items-center gap-1.5 rounded text-xs font-semibold text-[#21615F] underline underline-offset-4 hover:text-[#144B48] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B7A78]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to Video Translator
@@ -332,12 +327,12 @@ export function VideoDetailPage() {
       <div className="flex items-center gap-2 text-xs text-[#575163]">
         <Link
           to="/video-translator"
-          className="font-pixel inline-flex items-center gap-1 text-[#2B7A78] underline"
+          className="inline-flex items-center gap-1 rounded font-semibold text-[#21615F] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B7A78]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Video Translator
         </Link>
-        <span>/</span>
+        <span aria-hidden="true">/</span>
         <span className="truncate font-semibold text-[#1E1B24]">{video.title}</span>
       </div>
 
@@ -354,28 +349,28 @@ export function VideoDetailPage() {
         }
       />
 
-      <dl className="pixel-box grid grid-cols-2 divide-y-2 divide-[#1E1B24] sm:grid-cols-4 sm:divide-x-2 sm:divide-y-0">
-        <div className="px-4 py-2.5">
-          <dt className="font-pixel text-[10px] text-[#575163]">Languages</dt>
+      <dl className="studio-card grid grid-cols-2 divide-y divide-[#EAE4D4] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+        <div className="px-4 py-3">
+          <dt className="text-xs font-medium text-[#575163]">Languages</dt>
           <dd className="mt-1 text-sm font-semibold text-[#1E1B24]">
-            {getLanguageLabel(video.sourceLanguage)} to{' '}
+            {getLanguageLabel(video.sourceLanguage)} →{' '}
             {getLanguageLabel(video.targetLanguage)}
           </dd>
         </div>
-        <div className="px-4 py-2.5">
-          <dt className="font-pixel text-[10px] text-[#575163]">Duration</dt>
+        <div className="px-4 py-3">
+          <dt className="text-xs font-medium text-[#575163]">Duration</dt>
           <dd className="font-mono-time mt-1 text-sm font-semibold text-[#1E1B24]">
             {formatDurationMs(video.durationMs)}
           </dd>
         </div>
-        <div className="px-4 py-2.5">
-          <dt className="font-pixel text-[10px] text-[#575163]">Size</dt>
+        <div className="px-4 py-3">
+          <dt className="text-xs font-medium text-[#575163]">Size</dt>
           <dd className="font-mono-time mt-1 text-sm font-semibold text-[#1E1B24]">
             {formatFileSize(video.fileSize)}
           </dd>
         </div>
-        <div className="px-4 py-2.5">
-          <dt className="font-pixel text-[10px] text-[#575163]">Uploaded</dt>
+        <div className="px-4 py-3">
+          <dt className="text-xs font-medium text-[#575163]">Uploaded</dt>
           <dd className="mt-1 text-sm font-semibold text-[#1E1B24]">
             {formatDateTime(video.createdAt)}
           </dd>
@@ -415,7 +410,7 @@ export function VideoDetailPage() {
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-7">
           <Card className="overflow-hidden">
-            <div className="relative border-b-2 border-[#1E1B24] bg-[#1E1B24]">
+            <div className="relative bg-[#14121A]">
               {playerSrc ? (
                 <>
                   <video
@@ -434,7 +429,7 @@ export function VideoDetailPage() {
                   />
                   {activeSegment ? (
                     <div className="pointer-events-none absolute inset-x-4 bottom-12 flex flex-col items-center text-center">
-                      <div className="max-w-xl border-2 border-[#FAF7ED] bg-[#1E1B24]/95 px-4 py-2 text-[#FAF7ED]">
+                      <div className="max-w-xl rounded-xl border border-white/15 bg-[#1E1B24]/88 px-4 py-2 text-[#FAF7ED] shadow-lg backdrop-blur-md">
                         {activeSegment.translatedText ? (
                           <p className="text-sm font-semibold sm:text-base">
                             {activeSegment.translatedText}
@@ -451,18 +446,20 @@ export function VideoDetailPage() {
                 </>
               ) : (
                 <div className="flex aspect-video flex-col items-center justify-center px-6 text-center text-[#D6D0BC]">
-                  <Film className="h-9 w-9 text-[#E09F3E]" />
-                  <p className="font-pixel mt-3 text-xs font-bold text-[#FAF7ED]">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-[#FFD166]">
+                    <Film className="h-6 w-6" />
+                  </div>
+                  <p className="mt-3 text-sm font-bold text-[#FAF7ED]">
                     {serverVideoError
                       ? 'Video file unavailable on server storage'
                       : 'Video tape not loaded in this session'}
                   </p>
-                  <p className="mt-1.5 max-w-md text-xs text-[#D6D0BC]">
+                  <p className="mt-1.5 max-w-md text-xs text-[#C6BFAF]">
                     {serverVideoError
-                      ? 'The bilingual transcript is saved, but this video file is missing from server storage (for example, uploaded before S3/R2 was attached). Pick the original local file to play it.'
+                      ? 'The bilingual transcript is saved, but this video file is missing from server storage. Pick the original local file to play it.'
                       : 'The bilingual transcript is saved on the server. Pick the original local file if you want synced video playback.'}
                   </p>
-                  <label className="font-pixel pixel-btn mt-4 inline-flex cursor-pointer items-center gap-2 bg-[#2B7A78] px-3.5 py-2 text-xs text-[#FAF7ED] hover:bg-[#21615F]">
+                  <label className="studio-btn mt-4 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#2B7A78] px-4 py-2 text-xs font-semibold text-[#FAF7ED] shadow-md hover:bg-[#21615F] focus-within:ring-2 focus-within:ring-[#2BC4B8] focus-within:ring-offset-2 focus-within:ring-offset-[#14121A]">
                     Attach local file
                     <input
                       type="file"
@@ -551,11 +548,11 @@ export function VideoDetailPage() {
         </div>
 
         <Card className="lg:col-span-5">
-          <CardHeader className="space-y-3">
+          <CardHeader className="space-y-3.5">
             <div
               role="tablist"
               aria-label="Video transcript views"
-              className="grid grid-cols-2 border-2 border-[#1E1B24] bg-[#EFECE1]"
+              className="grid grid-cols-2 gap-1 rounded-xl bg-[#ECE7DA] p-1"
             >
               <button
                 type="button"
@@ -563,13 +560,13 @@ export function VideoDetailPage() {
                 aria-selected={activeTab === 'overview'}
                 onClick={() => setActiveTab('overview')}
                 className={cn(
-                  'font-pixel flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold transition-colors',
+                  'flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B7A78] cursor-pointer',
                   activeTab === 'overview'
-                    ? 'bg-[#2B7A78] text-[#FAF7ED]'
-                    : 'text-[#1E1B24] hover:bg-[#E4DFCD]',
+                    ? 'bg-[#FAF7ED] text-[#1E1B24] shadow-xs'
+                    : 'text-[#575163] hover:text-[#1E1B24]',
                 )}
               >
-                <Sparkles className="h-3.5 w-3.5" />
+                <Sparkles className="h-3.5 w-3.5 text-[#2B7A78]" />
                 Overview
               </button>
               <button
@@ -578,10 +575,10 @@ export function VideoDetailPage() {
                 aria-selected={activeTab === 'transcript'}
                 onClick={() => setActiveTab('transcript')}
                 className={cn(
-                  'font-pixel border-l-2 border-[#1E1B24] px-3 py-2 text-xs font-bold transition-colors',
+                  'rounded-lg px-3 py-2 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B7A78] cursor-pointer',
                   activeTab === 'transcript'
-                    ? 'bg-[#2B7A78] text-[#FAF7ED]'
-                    : 'text-[#1E1B24] hover:bg-[#E4DFCD]',
+                    ? 'bg-[#FAF7ED] text-[#1E1B24] shadow-xs'
+                    : 'text-[#575163] hover:text-[#1E1B24]',
                 )}
               >
                 Transcript ({segments.length})
@@ -595,7 +592,7 @@ export function VideoDetailPage() {
                   Video overview
                 </CardTitle>
                 <CardDescription>
-                  AI summary of what this video is about and its key takeaways.
+                  AI summary of what this video covers and its key takeaways.
                 </CardDescription>
               </div>
             ) : (
@@ -645,8 +642,8 @@ export function VideoDetailPage() {
                       </Button>
                     </div>
 
-                    <div>
-                      <h4 className="font-pixel text-xs font-bold text-[#1E1B24]">
+                    <div className="rounded-xl border border-[#E5DEC9] bg-[#F4F0E4] p-4">
+                      <h4 className="text-xs font-bold tracking-tight text-[#1E1B24]">
                         What this video is about
                       </h4>
                       <p className="mt-2 text-sm leading-relaxed text-[#3E394A]">
@@ -655,7 +652,7 @@ export function VideoDetailPage() {
                     </div>
 
                     <div>
-                      <h4 className="font-pixel flex items-center gap-1.5 text-xs font-bold text-[#1E1B24]">
+                      <h4 className="flex items-center gap-1.5 text-xs font-bold tracking-tight text-[#1E1B24]">
                         <ListChecks className="h-4 w-4 text-[#2B7A78]" />
                         Key points
                       </h4>
@@ -664,16 +661,22 @@ export function VideoDetailPage() {
                           No key points extracted.
                         </p>
                       ) : (
-                        <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-[#3E394A]">
+                        <ul className="mt-2.5 space-y-2 text-sm leading-relaxed text-[#3E394A]">
                           {video.summary.keyPoints.map((point, index) => (
-                            <li key={index}>{point}</li>
+                            <li key={index} className="flex items-start gap-2.5">
+                              <span
+                                className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#2B7A78]"
+                                aria-hidden="true"
+                              />
+                              <span>{point}</span>
+                            </li>
                           ))}
                         </ul>
                       )}
                     </div>
                   </div>
                 ) : generatingSummary ? (
-                  <div className="pixel-box-sm bg-[#D5ECEA] p-4">
+                  <div className="rounded-xl border border-[#2B7A78]/20 bg-[#D2F5F2]/50 p-4">
                     <Spinner label="Generating video overview..." />
                   </div>
                 ) : video.status === 'COMPLETED' && segments.length > 0 ? (

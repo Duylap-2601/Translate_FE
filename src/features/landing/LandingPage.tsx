@@ -28,7 +28,7 @@ export function LandingPage() {
         <div className="mx-auto flex h-16 max-w-[1100px] items-center gap-4 px-5 md:h-[68px]">
           <span className="flex items-center gap-3">
             <BrandMark />
-            <span className="font-pixel text-[17px] font-bold">LinguaFlow</span>
+            <span className="text-[17px] font-bold tracking-tight">LinguaFlow</span>
           </span>
           <nav aria-label="Account" className="ml-auto flex items-center gap-3">
             <ClayTextLink to="/login" className="hidden sm:inline-flex">
@@ -128,7 +128,7 @@ export function LandingPage() {
         <div className="mx-auto flex max-w-[1100px] flex-wrap items-center gap-x-6 gap-y-1 px-5 py-8">
           <span className="flex items-center gap-3">
             <BrandMark />
-            <span className="font-pixel text-sm font-bold">LinguaFlow</span>
+            <span className="text-sm font-bold tracking-tight">LinguaFlow</span>
           </span>
           <nav aria-label="Footer" className="ml-auto flex items-center gap-4">
             <ClayTextLink to="/login">Log in</ClayTextLink>

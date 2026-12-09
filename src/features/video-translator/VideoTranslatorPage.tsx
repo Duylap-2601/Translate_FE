@@ -155,10 +155,10 @@ export function VideoTranslatorPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <PageHeader
         title="Video Translator"
-        description="Upload video or audio to extract timestamped bilingual subtitles."
+        description="Upload video or audio to extract timestamped bilingual subtitles and overview notes."
       />
 
       <div className="grid gap-6 lg:grid-cols-5">
@@ -183,30 +183,34 @@ export function VideoTranslatorPage() {
                   onDragLeave={() => setIsDragging(false)}
                   onDrop={handleDrop}
                   className={cn(
-                    'pixel-inset flex cursor-pointer flex-col items-center justify-center border-2 border-dashed border-[#1E1B24] px-6 py-8 text-center transition-colors',
-                    isDragging ? 'bg-[#D5ECEA]' : 'bg-[#E6E2D3] hover:bg-[#D6D0BC]',
+                    'flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-9 text-center transition-all focus-within:ring-2 focus-within:ring-[#2B7A78] focus-within:ring-offset-2 focus-within:ring-offset-[#FAF7ED]',
+                    isDragging
+                      ? 'border-[#2B7A78] bg-[#D2F5F2]/60'
+                      : 'border-[#918A78] bg-[#F4F0E4] hover:border-[#2B7A78]/70 hover:bg-[#EFEAE0]',
                   )}
                 >
-                  <UploadCloud className="h-8 w-8 text-[#2B7A78]" aria-hidden="true" />
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#D2F5F2] text-[#2B7A78] shadow-[0_6px_12px_-6px_rgba(30,27,36,0.22),inset_0_2px_2px_rgba(255,255,255,0.7)]">
+                    <UploadCloud className="h-5 w-5" aria-hidden="true" />
+                  </div>
                   {selectedFile ? (
-                    <div className="mt-3 space-y-1">
+                    <div className="mt-4 space-y-1.5">
                       <p className="text-sm font-semibold text-[#1E1B24]">
                         {selectedFile.name}
                       </p>
-                      <p className="font-mono-time text-xs text-[#575163]">
+                      <p className="font-mono-time inline-block rounded-full bg-[#FAF7ED] px-2.5 py-0.5 text-xs font-medium text-[#575163]">
                         {formatFileSize(selectedFile.size)}
                       </p>
-                      <p className="font-pixel text-[11px] text-[#2B7A78]">
+                      <p className="text-xs font-semibold text-[#21615F]">
                         Click or drop to replace file
                       </p>
                     </div>
                   ) : (
-                    <div className="mt-3 space-y-1">
-                      <p className="font-pixel text-xs font-bold text-[#1E1B24]">
-                        Drop media file here, or browse
+                    <div className="mt-4 space-y-1">
+                      <p className="text-sm font-bold text-[#1E1B24]">
+                        Drop media file here, or click to browse
                       </p>
                       <p className="text-xs text-[#575163]">
-                        Audio tracks are verified with FFmpeg before transcription starts.
+                        Audio tracks are verified automatically before transcription starts.
                       </p>
                     </div>
                   )}
@@ -258,8 +262,8 @@ export function VideoTranslatorPage() {
               </div>
 
               {isSubmitting ? (
-                <div className="pixel-box-sm space-y-2 bg-[#D5ECEA] p-3.5">
-                  <div className="font-pixel flex items-center justify-between text-[11px] text-[#163D3B]">
+                <div className="space-y-2.5 rounded-2xl border border-[#2B7A78]/25 bg-[#D2F5F2]/55 p-4">
+                  <div className="flex items-center justify-between text-xs font-semibold text-[#144B48]">
                     <span>Uploading media</span>
                     <span className="font-mono-time">
                       {uploadSpeed > 0 ? `${formatFileSize(uploadSpeed)}/s · ` : ''}
@@ -270,7 +274,7 @@ export function VideoTranslatorPage() {
                 </div>
               ) : null}
 
-              <Button type="submit" className="w-full" disabled={isSubmitting}>
+              <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
                 {isSubmitting ? 'Uploading...' : 'Upload and translate'}
               </Button>
             </form>
@@ -282,21 +286,23 @@ export function VideoTranslatorPage() {
             <CardTitle>Recent jobs</CardTitle>
             <CardDescription>Reopen a recent video translation.</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-0">
             {loadingList ? (
-              <Spinner label="Loading videos..." />
+              <div className="p-5">
+                <Spinner label="Loading videos..." />
+              </div>
             ) : recentVideos.length === 0 ? (
-              <div className="flex flex-col items-start gap-2 py-6">
-                <FileVideo className="h-6 w-6 text-[#575163]" />
+              <div className="flex flex-col items-center gap-2 px-5 py-10 text-center">
+                <FileVideo className="h-7 w-7 text-[#7B7588]" />
                 <p className="text-sm text-[#575163]">No video jobs yet.</p>
               </div>
             ) : (
-              <ul className="divide-y-2 divide-[#1E1B24] border-2 border-[#1E1B24]">
+              <ul className="divide-y divide-[#EAE4D4]">
                 {recentVideos.map((video) => (
                   <li key={video.id}>
                     <Link
                       to={`/video-translator/${video.id}`}
-                      className="block px-3 py-2.5 transition-colors hover:bg-[#EFECE1]"
+                      className="block px-5 py-3.5 transition-colors hover:bg-[#F3EFE3]/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#2B7A78]"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <p className="truncate text-sm font-semibold text-[#1E1B24]">
@@ -304,9 +310,9 @@ export function VideoTranslatorPage() {
                         </p>
                         <StatusBadge status={video.status} />
                       </div>
-                      <div className="mt-1 flex items-center justify-between text-xs text-[#575163]">
+                      <div className="mt-1.5 flex items-center justify-between text-xs text-[#575163]">
                         <span>
-                          {getLanguageLabel(video.sourceLanguage)} to{' '}
+                          {getLanguageLabel(video.sourceLanguage)} →{' '}
                           {getLanguageLabel(video.targetLanguage)}
                         </span>
                         <span>{formatDateTime(video.createdAt)}</span>

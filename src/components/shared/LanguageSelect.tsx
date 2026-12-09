@@ -36,7 +36,7 @@ export function LanguageSelect({
           </option>
         ))}
       </Select>
-      {error ? <p className="text-xs text-rose-600">{error}</p> : null}
+      {error ? <p className="text-xs font-medium text-[#C94242]">{error}</p> : null}
     </div>
   );
 }

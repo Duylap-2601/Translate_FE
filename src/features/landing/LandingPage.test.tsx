@@ -1,7 +1,9 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { HomeRoute } from '@/components/layout/AuthGuards';
 import { SOURCE_LANGUAGES, TARGET_LANGUAGES } from '@/lib/languages';
+import { useAuthStore } from '@/stores/auth.store';
 import { LandingPage } from './LandingPage';
 
 const PAIR_PATTERN = /^([A-Z]{2,4}) → ([A-Z]{2,4})$/;
@@ -212,5 +214,38 @@ describe('LandingPage', () => {
     expect(screen.getByRole('main')).toBeInTheDocument();
     expect(screen.getByRole('contentinfo')).toBeInTheDocument();
     expect(document.title).toBe('LinguaFlow — video and meeting translation');
+  });
+
+  it('serves LandingPage at / when signed out and redirects to /dashboard when signed in', () => {
+    useAuthStore.setState({ accessToken: null, refreshToken: null, user: null });
+    const { unmount } = render(
+      <MemoryRouter initialEntries={['/']}>
+        <Routes>
+          <Route path="/" element={<HomeRoute />} />
+          <Route path="/dashboard" element={<div>Workspace Dashboard</div>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(
+      screen.getByRole('heading', {
+        level: 1,
+        name: 'Turn any video or meeting into your language',
+      }),
+    ).toBeInTheDocument();
+    unmount();
+
+    useAuthStore.setState({ accessToken: 'token-123', refreshToken: 'r-123', user: null });
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <Routes>
+          <Route path="/" element={<HomeRoute />} />
+          <Route path="/dashboard" element={<div>Workspace Dashboard</div>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText('Workspace Dashboard')).toBeInTheDocument();
+    useAuthStore.setState({ accessToken: null, refreshToken: null, user: null });
   });
 });

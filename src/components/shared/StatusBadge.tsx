@@ -20,7 +20,7 @@ export function StatusBadge({ status }: { status: AnyStatus | null | undefined }
   return (
     <Badge variant={config.variant}>
       {status === 'RECORDING' ? (
-        <span className="h-2 w-2 animate-pulse bg-[#C94242]" />
+        <span className="h-2 w-2 animate-pulse rounded-full bg-[#C94242]" />
       ) : null}
       {config.label}
     </Badge>

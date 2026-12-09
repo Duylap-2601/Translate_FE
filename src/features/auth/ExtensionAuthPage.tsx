@@ -55,23 +55,22 @@ export function ExtensionAuthPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center px-4 py-8">
-      <div className="pixel-box w-full max-w-sm">
-        <div className="flex items-center justify-between border-b-2 border-[#1E1B24] bg-[#D6D0BC] px-4 py-3">
-          <div className="flex items-center gap-2">
-            <BrandMark />
-            <span className="font-pixel text-xs font-bold text-[#1E1B24]">
-              EXTENSION SIGN IN
+      <div className="studio-panel-lg w-full max-w-md overflow-hidden">
+        <div className="flex items-center justify-between border-b border-[#EAE4D4] bg-[#F4F0E4] px-6 py-4">
+          <div className="flex items-center gap-2.5">
+            <BrandMark size={28} />
+            <span className="text-sm font-bold tracking-tight text-[#1E1B24]">
+              LinguaFlow Extension
             </span>
           </div>
-          <div className="flex gap-1" aria-hidden="true">
-            <span className="h-2.5 w-2.5 border border-[#1E1B24] bg-[#E09F3E]" />
-            <span className="h-2.5 w-2.5 border border-[#1E1B24] bg-[#2B7A78]" />
-          </div>
+          <span className="rounded-full bg-[#D2F5F2] px-2.5 py-0.5 text-[11px] font-semibold text-[#144B48]">
+            Chrome Sync
+          </span>
         </div>
 
-        <div className="space-y-4 p-6">
+        <div className="space-y-5 p-7">
           {syncedEmail ? (
-            <div className="space-y-3">
+            <div className="space-y-4">
               <Alert variant="success">
                 Connected to extension as <strong>{syncedEmail}</strong>. You can
                 close this window now.
@@ -79,6 +78,7 @@ export function ExtensionAuthPage() {
               <Button
                 type="button"
                 variant="secondary"
+                size="lg"
                 className="w-full"
                 onClick={() => window.close()}
               >
@@ -88,16 +88,16 @@ export function ExtensionAuthPage() {
           ) : (
             <>
               <div>
-                <h1 className="font-pixel text-base font-bold text-[#1E1B24]">
+                <h1 className="text-xl font-bold tracking-tight text-[#1E1B24]">
                   Connect LinguaFlow Extension
                 </h1>
-                <p className="mt-1 text-sm text-[#575163]">
+                <p className="mt-1.5 text-sm text-[#575163]">
                   Sign in once with Google to link your browser extension.
                 </p>
               </div>
 
               {error ? (
-                <div className="space-y-2">
+                <div className="space-y-3">
                   <Alert variant="danger">{error}</Alert>
                   {accessToken && userEmail ? (
                     <Button
@@ -131,11 +131,11 @@ export function ExtensionAuthPage() {
                 onError={(message) => setError(message)}
               />
 
-              <p className="text-xs text-[#575163]">
+              <p className="border-t border-[#EAE4D4] pt-4 text-xs text-[#575163]">
                 Prefer email &amp; password?{' '}
                 <Link
                   to="/login"
-                  className="font-semibold text-[#2B7A78] underline"
+                  className="font-semibold text-[#21615F] underline underline-offset-4 hover:text-[#144B48] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B7A78]"
                 >
                   Open regular sign in
                 </Link>

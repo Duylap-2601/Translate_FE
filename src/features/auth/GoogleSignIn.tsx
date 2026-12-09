@@ -4,31 +4,25 @@ import { cn, extractErrorMessage } from '@/lib/utils';
 import { useAuthStore } from '@/stores/auth.store';
 import { fetchAuthConfig, fetchCurrentUser, loginWithGoogle } from './auth.api';
 
-function PixelGoogleMark() {
+function GoogleVectorMark() {
   return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 16 16"
-      shapeRendering="crispEdges"
-      aria-hidden="true"
-      className="shrink-0"
-    >
-      {/* Top red arc */}
-      <rect x="5" y="1" width="6" height="2" fill="#EA4335" />
-      <rect x="3" y="2" width="2" height="2" fill="#EA4335" />
-      <rect x="11" y="2" width="2" height="2" fill="#EA4335" />
-      {/* Left yellow arc */}
-      <rect x="1" y="4" width="2" height="8" fill="#FBBC05" />
-      <rect x="2" y="3" width="2" height="2" fill="#FBBC05" />
-      <rect x="2" y="11" width="2" height="2" fill="#FBBC05" />
-      {/* Bottom green arc */}
-      <rect x="5" y="13" width="6" height="2" fill="#34A853" />
-      <rect x="3" y="12" width="2" height="2" fill="#34A853" />
-      <rect x="11" y="11" width="2" height="2" fill="#34A853" />
-      {/* Right blue bar + stem */}
-      <rect x="13" y="7" width="2" height="5" fill="#4285F4" />
-      <rect x="8" y="7" width="6" height="2" fill="#4285F4" />
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" className="shrink-0">
+      <path
+        fill="#4285F4"
+        d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65Z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.09A12 12 0 0 0 12 24Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.28 14.29A7.18 7.18 0 0 1 4.9 12c0-.8.14-1.57.38-2.29V6.62H1.28a12 12 0 0 0 0 10.76l4-3.09Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.77c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.62l4 3.09C6.23 6.88 8.88 4.77 12 4.77Z"
+      />
     </svg>
   );
 }
@@ -98,24 +92,24 @@ export function GoogleSignInButton({
     <div className="space-y-4">
       {showDivider ? (
         <div className="flex items-center gap-3">
-          <span className="h-0.5 flex-1 bg-[#1E1B24]/30" />
-          <span className="font-pixel text-[10px] text-[#575163]">OR</span>
-          <span className="h-0.5 flex-1 bg-[#1E1B24]/30" />
+          <span className="h-px flex-1 bg-[#DFD8C5]" />
+          <span className="text-xs font-medium text-[#575163]">or</span>
+          <span className="h-px flex-1 bg-[#DFD8C5]" />
         </div>
       ) : null}
 
       <div
         className={cn(
-          'pixel-btn relative h-10 w-full overflow-hidden bg-[#FAF7ED] text-[#1E1B24] hover:bg-[#EFECE1] focus-within:ring-2 focus-within:ring-[#2B7A78] focus-within:ring-offset-2 focus-within:ring-offset-[#FAF7ED]',
+          'studio-btn relative h-11 w-full overflow-hidden rounded-xl border border-[#918A78] bg-[#FAF7ED] text-[#1E1B24] shadow-[0_2px_6px_-2px_rgba(30,27,36,0.08),inset_0_1px_0_rgba(255,255,255,0.8)] hover:border-[#6F6858] hover:bg-[#F2EDE0] focus-within:ring-2 focus-within:ring-[#2B7A78] focus-within:ring-offset-2 focus-within:ring-offset-[#FAF7ED]',
           disabled && 'pointer-events-none opacity-60',
         )}
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none flex h-full w-full items-center justify-center gap-2.5 px-3.5"
+          className="pointer-events-none flex h-full w-full items-center justify-center gap-2.5 px-4"
         >
-          <PixelGoogleMark />
-          <span className="font-pixel text-xs font-normal text-[#1E1B24]">
+          <GoogleVectorMark />
+          <span className="text-sm font-semibold text-[#1E1B24]">
             Continue with Google
           </span>
         </div>

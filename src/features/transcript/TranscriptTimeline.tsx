@@ -96,9 +96,7 @@ export function TranscriptTimeline({
     return () => document.removeEventListener('mousedown', handlePointerDown);
   }, [menuOpen]);
 
-  // BR-004: the debounced query can empty the filtered list while the panel is open
-  // (type, then open the menu within the 150 ms debounce). An open export menu with
-  // nothing to export must not stay open and must never produce an empty file.
+  // BR-004: close an empty menu when debounced search removes every segment.
   useEffect(() => {
     if (filtered.length === 0) setMenuOpen(false);
   }, [filtered.length]);
@@ -194,15 +192,15 @@ export function TranscriptTimeline({
   }
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-3.5">
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#575163]" />
+          <Search className="pointer-events-none absolute top-3 left-3.5 h-4 w-4 text-[#7B7588]" />
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search source or translated text..."
-            className="pl-9"
+            className="pl-10"
             aria-label="Search transcript"
           />
         </div>
@@ -240,7 +238,7 @@ export function TranscriptTimeline({
                 role="menu"
                 id={menuId}
                 aria-labelledby={triggerId}
-                className="pixel-box-sm absolute top-full right-0 z-20 mt-1 w-40"
+                className="absolute top-full right-0 z-20 mt-1.5 w-44 rounded-xl border border-[#DFD8C5] bg-[#FAF7ED] p-1 shadow-[0_14px_28px_-14px_rgba(30,27,36,0.22),0_4px_10px_-4px_rgba(30,27,36,0.1)]"
                 onKeyDown={handleMenuKeyDown}
               >
                 {EXPORT_SCOPES.map((scope, index) => (
@@ -252,7 +250,7 @@ export function TranscriptTimeline({
                     type="button"
                     role="menuitem"
                     tabIndex={-1}
-                    className="flex h-9 w-full items-center px-3 text-left text-xs text-[#1E1B24] hover:bg-[#D6D0BC] focus-visible:bg-[#D6D0BC] focus-visible:ring-2 focus-visible:ring-[#2B7A78] focus-visible:outline-none"
+                    className="flex h-9 w-full items-center rounded-lg px-3 text-left text-xs font-medium text-[#1E1B24] transition-colors hover:bg-[#EFEAE0] focus-visible:bg-[#D2F5F2] focus-visible:ring-2 focus-visible:ring-[#2B7A78] focus-visible:outline-none cursor-pointer"
                     onClick={() => handleExportTxt(scope.value)}
                   >
                     {scope.label}
@@ -269,7 +267,7 @@ export function TranscriptTimeline({
           No segments matched &ldquo;{query}&rdquo;.
         </p>
       ) : (
-        <div className="max-h-[540px] overflow-y-auto border-2 border-[#1E1B24] bg-[#FAF7ED]">
+        <div className="max-h-[540px] overflow-y-auto rounded-2xl border border-[#DFD8C5] bg-[#FAF7ED]">
           {filtered.map((segment) => (
             <BilingualSegmentCard
               key={segment.id}

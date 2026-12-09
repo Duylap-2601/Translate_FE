@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 export function Label({ className, ...props }: LabelHTMLAttributes<HTMLLabelElement>) {
   return (
     <label
-      className={cn('font-pixel block text-xs font-normal text-[#1E1B24]', className)}
+      className={cn('block text-xs font-semibold tracking-tight text-[#3E394A]', className)}
       {...props}
     />
   );

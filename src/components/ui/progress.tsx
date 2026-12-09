@@ -14,17 +14,13 @@ export function Progress({ value, className }: ProgressProps) {
       aria-valuemin={0}
       aria-valuemax={100}
       className={cn(
-        'h-4 w-full border-2 border-[#1E1B24] bg-[#E6E2D3] p-0.5',
+        'h-2.5 w-full overflow-hidden rounded-full bg-[#E0D9C6] shadow-[inset_0_1px_2px_rgba(30,27,36,0.1)]',
         className,
       )}
     >
       <div
-        className="h-full bg-[#2B7A78] transition-all duration-200"
-        style={{
-          width: `${clamped}%`,
-          backgroundImage:
-            'repeating-linear-gradient(90deg, #2B7A78 0px, #2B7A78 8px, #21615F 8px, #21615F 10px)',
-        }}
+        className="h-full rounded-full bg-gradient-to-r from-[#2B7A78] to-[#2BC4B8] transition-all duration-300 ease-out"
+        style={{ width: `${clamped}%` }}
       />
     </div>
   );

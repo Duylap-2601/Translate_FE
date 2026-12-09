@@ -47,28 +47,20 @@ export function RegisterPage() {
       <AuthShowcase />
 
       <div className="flex items-center justify-center px-6 py-12">
-        <div className="pixel-box w-full max-w-sm">
-          <div className="flex items-center justify-between border-b-2 border-[#1E1B24] bg-[#D6D0BC] px-4 py-3">
-            <div className="flex items-center gap-2">
-              <div className="lg:hidden">
-                <BrandMark />
-              </div>
-              <span className="font-pixel text-xs font-bold text-[#1E1B24]">
-                NEW PROFILE
-              </span>
-            </div>
-            <div className="flex gap-1" aria-hidden="true">
-              <span className="h-2.5 w-2.5 border border-[#1E1B24] bg-[#E09F3E]" />
-              <span className="h-2.5 w-2.5 border border-[#1E1B24] bg-[#2B7A78]" />
-            </div>
+        <div className="studio-panel-lg w-full max-w-md p-8">
+          <div className="mb-6 flex items-center gap-3 lg:hidden">
+            <BrandMark />
+            <span className="text-base font-bold tracking-tight text-[#1E1B24]">
+              LinguaFlow
+            </span>
           </div>
 
-          <div className="space-y-5 p-6">
+          <div className="space-y-6">
             <div>
-              <h1 className="font-pixel text-lg font-bold text-[#1E1B24]">
+              <h1 className="text-2xl font-bold tracking-tight text-[#1E1B24]">
                 Create account
               </h1>
-              <p className="mt-1 text-sm text-[#575163]">
+              <p className="mt-1.5 text-sm text-[#575163]">
                 Set up your profile for video subtitles and live meetings.
               </p>
             </div>
@@ -124,7 +116,7 @@ export function RegisterPage() {
                 ) : null}
               </div>
 
-              <Button type="submit" className="w-full" disabled={isSubmitting}>
+              <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
                 {isSubmitting ? 'Creating...' : 'Create account'}
               </Button>
             </form>
@@ -135,11 +127,11 @@ export function RegisterPage() {
               onError={(message) => setServerError(message)}
             />
 
-            <p className="text-sm text-[#575163]">
+            <p className="border-t border-[#EAE4D4] pt-4 text-sm text-[#575163]">
               Already registered?{' '}
               <Link
                 to="/login"
-                className="font-semibold text-[#2B7A78] underline"
+                className="font-semibold text-[#21615F] underline underline-offset-4 hover:text-[#144B48] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B7A78]"
               >
                 Sign in
               </Link>

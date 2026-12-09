@@ -23,11 +23,11 @@ export function ProcessingStatusCard({
   const percent = progress ?? 0;
 
   return (
-    <Card>
-      <CardContent className="space-y-3 pt-4">
+    <Card className="border-[#2BC4B8]/35 bg-[#D2F5F2]/40">
+      <CardContent className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <Spinner label={stageLabel(stage, status)} />
-          <span className="font-mono-time text-xs font-bold text-[#1E1B24]">
+          <span className="font-mono-time rounded-full bg-[#FAF7ED] px-2.5 py-0.5 text-xs font-bold text-[#144B48]">
             {percent}%
           </span>
         </div>

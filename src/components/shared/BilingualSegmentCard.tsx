@@ -32,29 +32,31 @@ export function BilingualSegmentCard({
   return (
     <div
       className={cn(
-        'group grid grid-cols-1 gap-2 border-b-2 border-[#1E1B24] px-3 py-3 transition-colors last:border-b-0 sm:grid-cols-[7.75rem_1fr_auto] sm:items-start sm:gap-4',
-        isActive ? 'bg-[#D5ECEA] border-l-4 border-l-[#2B7A78]' : 'hover:bg-[#EFECE1]',
+        'group grid grid-cols-1 gap-2.5 border-b border-[#EAE4D4] px-4 py-3.5 transition-colors last:border-b-0 sm:grid-cols-[8rem_1fr_auto] sm:items-start sm:gap-4',
+        isActive
+          ? 'bg-[#D2F5F2]/55 ring-1 ring-inset ring-[#2B7A78]/25'
+          : 'hover:bg-[#F3EFE3]/75',
       )}
     >
-      <div className="flex flex-wrap items-center gap-2 sm:flex-col sm:items-start sm:gap-1">
+      <div className="flex flex-wrap items-center gap-2 sm:flex-col sm:items-start sm:gap-1.5">
         {canSeek ? (
           <button
             type="button"
             onClick={() => onSeek?.(segment.startMs ?? 0)}
-            className="font-mono-time border border-[#1E1B24] bg-[#FAF7ED] px-1.5 py-0.5 text-xs font-medium text-[#2B7A78] hover:bg-[#D5ECEA] cursor-pointer"
+            className="font-mono-time rounded-lg border border-[#918A78] bg-[#FAF7ED] px-2 py-1 text-xs font-medium text-[#21615F] shadow-[0_1px_2px_rgba(30,27,36,0.05)] transition-colors hover:border-[#2B7A78] hover:bg-[#D2F5F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B7A78] cursor-pointer"
             title="Jump to timestamp"
           >
             {formatTimestampMs(segment.startMs)}
             {segment.endMs !== null ? ` – ${formatTimestampMs(segment.endMs)}` : ''}
           </button>
         ) : (
-          <span className="font-mono-time text-xs text-[#575163]">
+          <span className="font-mono-time rounded-lg bg-[#F3EFE3] px-2 py-1 text-xs text-[#575163]">
             {formatTimestampMs(segment.startMs)}
             {segment.endMs !== null ? ` – ${formatTimestampMs(segment.endMs)}` : ''}
           </span>
         )}
         {segment.speakerId ? (
-          <span className="font-pixel border border-[#1E1B24] bg-[#D6D0BC] px-1.5 py-0.5 text-[10px] text-[#1E1B24]">
+          <span className="rounded-full bg-[#E9E2FF] px-2 py-0.5 text-[11px] font-semibold text-[#3C2B73]">
             {segment.speakerId}
           </span>
         ) : null}
@@ -75,12 +77,12 @@ export function BilingualSegmentCard({
         )}
       </div>
 
-      <div className="flex items-center gap-1 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100">
+      <div className="flex items-center gap-1 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100 sm:focus-within:opacity-100">
         {onSpeak && segment.translatedText ? (
           <button
             type="button"
             onClick={() => onSpeak(segment.translatedText ?? '')}
-            className="border border-transparent p-1.5 text-[#575163] hover:border-[#1E1B24] hover:bg-[#FAF7ED] hover:text-[#2B7A78] cursor-pointer"
+            className="rounded-lg border border-transparent p-1.5 text-[#575163] transition-colors hover:border-[#918A78] hover:bg-[#FAF7ED] hover:text-[#21615F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B7A78] cursor-pointer"
             title="Read translation aloud"
             aria-label="Read translation aloud"
           >
@@ -90,7 +92,7 @@ export function BilingualSegmentCard({
         <button
           type="button"
           onClick={handleCopy}
-          className="border border-transparent p-1.5 text-[#575163] hover:border-[#1E1B24] hover:bg-[#FAF7ED] hover:text-[#1E1B24] cursor-pointer"
+          className="rounded-lg border border-transparent p-1.5 text-[#575163] transition-colors hover:border-[#918A78] hover:bg-[#FAF7ED] hover:text-[#1E1B24] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B7A78] cursor-pointer"
           title="Copy segment"
           aria-label="Copy segment"
         >

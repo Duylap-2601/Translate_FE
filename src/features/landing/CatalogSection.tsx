@@ -84,7 +84,7 @@ export function CatalogSection() {
           Four ways in: video, meetings, audio files, and subtitles right in the browser.
         </p>
 
-        <ul className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="mt-8 grid gap-6 md:grid-cols-2">
           {CATALOG_CARDS.map((card) => {
             const Icon = card.icon;
 

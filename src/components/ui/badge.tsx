@@ -8,19 +8,19 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 const variantClasses: Record<BadgeVariant, string> = {
-  default: 'bg-[#D6D0BC] text-[#1E1B24]',
-  info: 'bg-[#D5ECEA] text-[#174E4C]',
-  success: 'bg-[#CDE8D6] text-[#1F5330]',
-  warning: 'bg-[#F8E2B4] text-[#6E450A]',
-  danger: 'bg-[#F5CECE] text-[#7E2121]',
-  outline: 'bg-[#FAF7ED] text-[#1E1B24]',
+  default: 'border-[#D4CCB8] bg-[#EFEAE0] text-[#3E394A]',
+  info: 'border-[#2B7A78]/25 bg-[#D2F5F2] text-[#144B48]',
+  success: 'border-[#3B8754]/25 bg-[#D8F0DF] text-[#1D5430]',
+  warning: 'border-[#E09F3E]/35 bg-[#FFF0CC] text-[#734A08]',
+  danger: 'border-[#C94242]/25 bg-[#FFDFD3] text-[#7E2121]',
+  outline: 'border-[#D4CCB8] bg-[#FAF7ED] text-[#3E394A]',
 };
 
 export function Badge({ className, variant = 'default', ...props }: BadgeProps) {
   return (
     <span
       className={cn(
-        'font-pixel inline-flex items-center gap-1.5 border-2 border-[#1E1B24] px-2 py-0.5 text-[10px] leading-tight',
+        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold leading-tight',
         variantClasses[variant],
         className,
       )}

@@ -113,43 +113,43 @@ export function HistoryPage() {
       {error ? <Alert variant="danger">{error}</Alert> : null}
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="inline-flex gap-2">
+        <div className="inline-flex gap-1 rounded-xl bg-[#DFD8C5]/75 p-1">
           <button
             type="button"
             onClick={() => setTab('videos')}
             className={cn(
-              'font-pixel pixel-btn inline-flex items-center gap-2 px-3.5 py-2 text-xs cursor-pointer',
+              'inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B7A78] cursor-pointer',
               tab === 'videos'
-                ? 'bg-[#2B7A78] text-[#FAF7ED]'
-                : 'bg-[#FAF7ED] text-[#1E1B24] hover:bg-[#D6D0BC]',
+                ? 'bg-[#FAF7ED] text-[#1E1B24] shadow-xs'
+                : 'text-[#575163] hover:text-[#1E1B24]',
             )}
           >
-            <Film className="h-3.5 w-3.5" />
+            <Film className="h-3.5 w-3.5 text-[#2B7A78]" />
             Videos ({filteredVideos.length})
           </button>
           <button
             type="button"
             onClick={() => setTab('meetings')}
             className={cn(
-              'font-pixel pixel-btn inline-flex items-center gap-2 px-3.5 py-2 text-xs cursor-pointer',
+              'inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B7A78] cursor-pointer',
               tab === 'meetings'
-                ? 'bg-[#2B7A78] text-[#FAF7ED]'
-                : 'bg-[#FAF7ED] text-[#1E1B24] hover:bg-[#D6D0BC]',
+                ? 'bg-[#FAF7ED] text-[#1E1B24] shadow-xs'
+                : 'text-[#575163] hover:text-[#1E1B24]',
             )}
           >
-            <Mic className="h-3.5 w-3.5" />
+            <Mic className="h-3.5 w-3.5 text-[#2B7A78]" />
             Meetings ({filteredMeetings.length})
           </button>
         </div>
 
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <div className="relative w-full sm:w-64">
-            <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#575163]" />
+            <Search className="pointer-events-none absolute top-3 left-3.5 h-4 w-4 text-[#7B7588]" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Filter by title..."
-              className="pl-9"
+              className="pl-10"
               aria-label="Search history by title"
             />
           </div>
@@ -187,47 +187,47 @@ export function HistoryPage() {
             }
           />
         ) : (
-          <div className="pixel-box overflow-x-auto">
+          <div className="studio-card overflow-x-auto">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
-                <tr className="font-pixel border-b-2 border-[#1E1B24] bg-[#D6D0BC] text-[11px] text-[#1E1B24]">
-                  <th className="px-4 py-2.5">Title</th>
-                  <th className="px-4 py-2.5">Languages</th>
-                  <th className="px-4 py-2.5">Duration</th>
-                  <th className="px-4 py-2.5">Size</th>
-                  <th className="px-4 py-2.5">Status</th>
-                  <th className="px-4 py-2.5">Created</th>
-                  <th className="px-4 py-2.5 text-right">Actions</th>
+                <tr className="border-b border-[#EAE4D4] bg-[#F4F0E4] text-xs font-semibold text-[#575163]">
+                  <th className="px-5 py-3">Title</th>
+                  <th className="px-4 py-3">Languages</th>
+                  <th className="px-4 py-3">Duration</th>
+                  <th className="px-4 py-3">Size</th>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3">Created</th>
+                  <th className="px-5 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y-2 divide-[#1E1B24]">
+              <tbody className="divide-y divide-[#EAE4D4]">
                 {filteredVideos.map((video) => (
-                  <tr key={video.id} className="hover:bg-[#EFECE1]">
-                    <td className="max-w-xs px-4 py-3 font-semibold text-[#1E1B24]">
+                  <tr key={video.id} className="transition-colors hover:bg-[#F5F1E4]/75">
+                    <td className="max-w-xs px-5 py-3.5 font-semibold text-[#1E1B24]">
                       <Link
                         to={`/video-translator/${video.id}`}
-                        className="block truncate hover:text-[#2B7A78]"
+                        className="block truncate rounded hover:text-[#21615F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B7A78]"
                       >
                         {video.title}
                       </Link>
                     </td>
-                    <td className="px-4 py-3 text-xs text-[#575163]">
-                      {getLanguageLabel(video.sourceLanguage)} to{' '}
+                    <td className="px-4 py-3.5 text-xs text-[#575163]">
+                      {getLanguageLabel(video.sourceLanguage)} →{' '}
                       {getLanguageLabel(video.targetLanguage)}
                     </td>
-                    <td className="font-mono-time px-4 py-3 text-xs text-[#1E1B24]">
+                    <td className="font-mono-time px-4 py-3.5 text-xs text-[#1E1B24]">
                       {formatDurationMs(video.durationMs)}
                     </td>
-                    <td className="font-mono-time px-4 py-3 text-xs text-[#575163]">
+                    <td className="font-mono-time px-4 py-3.5 text-xs text-[#575163]">
                       {formatFileSize(video.fileSize)}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3.5">
                       <StatusBadge status={video.status} />
                     </td>
-                    <td className="px-4 py-3 text-xs text-[#575163]">
+                    <td className="px-4 py-3.5 text-xs text-[#575163]">
                       {formatDateTime(video.createdAt)}
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-5 py-3.5 text-right">
                       <div className="inline-flex items-center gap-1.5">
                         <Link to={`/video-translator/${video.id}`}>
                           <Button variant="outline" size="sm">
@@ -263,25 +263,25 @@ export function HistoryPage() {
           }
         />
       ) : (
-        <div className="pixel-box overflow-x-auto">
+        <div className="studio-card overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
-              <tr className="font-pixel border-b-2 border-[#1E1B24] bg-[#D6D0BC] text-[11px] text-[#1E1B24]">
-                <th className="px-4 py-2.5">Title</th>
-                <th className="px-4 py-2.5">Languages</th>
-                <th className="px-4 py-2.5">Lines</th>
-                <th className="px-4 py-2.5">Status</th>
-                <th className="px-4 py-2.5">Created</th>
-                <th className="px-4 py-2.5 text-right">Actions</th>
+              <tr className="border-b border-[#EAE4D4] bg-[#F4F0E4] text-xs font-semibold text-[#575163]">
+                <th className="px-5 py-3">Title</th>
+                <th className="px-4 py-3">Languages</th>
+                <th className="px-4 py-3">Lines</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3">Created</th>
+                <th className="px-5 py-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y-2 divide-[#1E1B24]">
+            <tbody className="divide-y divide-[#EAE4D4]">
               {filteredMeetings.map((meeting) => (
-                <tr key={meeting.id} className="hover:bg-[#EFECE1]">
-                  <td className="max-w-xs px-4 py-3 font-semibold text-[#1E1B24]">
+                <tr key={meeting.id} className="transition-colors hover:bg-[#F5F1E4]/75">
+                  <td className="max-w-xs px-5 py-3.5 font-semibold text-[#1E1B24]">
                     <Link
                       to={`/meetings/${meeting.id}`}
-                      className="flex items-center gap-2 hover:text-[#2B7A78]"
+                      className="flex items-center gap-2 rounded hover:text-[#21615F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B7A78]"
                     >
                       {meeting.sessionType === 'TAB' ? (
                         <Badge variant="warning">Tab</Badge>
@@ -289,20 +289,20 @@ export function HistoryPage() {
                       <span className="truncate">{meeting.title}</span>
                     </Link>
                   </td>
-                  <td className="px-4 py-3 text-xs text-[#575163]">
-                    {getLanguageLabel(meeting.sourceLanguage)} to{' '}
+                  <td className="px-4 py-3.5 text-xs text-[#575163]">
+                    {getLanguageLabel(meeting.sourceLanguage)} →{' '}
                     {getLanguageLabel(meeting.targetLanguage)}
                   </td>
-                  <td className="font-mono-time px-4 py-3 text-xs text-[#1E1B24]">
+                  <td className="font-mono-time px-4 py-3.5 text-xs text-[#1E1B24]">
                     {meeting.segmentCount}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-3.5">
                     <StatusBadge status={meeting.status} />
                   </td>
-                  <td className="px-4 py-3 text-xs text-[#575163]">
+                  <td className="px-4 py-3.5 text-xs text-[#575163]">
                     {formatDateTime(meeting.createdAt)}
                   </td>
-                  <td className="px-4 py-3 text-right">
+                  <td className="px-5 py-3.5 text-right">
                     <div className="inline-flex items-center gap-1.5">
                       <Link to={`/meetings/${meeting.id}`}>
                         <Button variant="outline" size="sm">

@@ -97,17 +97,23 @@ export function MeetingAssistantPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <PageHeader
         title="Meeting Assistant"
         description="Open a live caption room or browser-tab session and generate a summary when you finish."
       />
 
       <Alert variant="info" title="Supported browser audio sources">
-        Browsers require you to choose which audio to share. Inside the session, pick a
-        browser tab with audio via{' '}
-        <code className="font-mono-time text-xs">getDisplayMedia()</code> or your
-        microphone via <code className="font-mono-time text-xs">getUserMedia()</code>.
+        Browsers require you to pick which audio source to share. Inside the session,
+        choose a browser tab via{' '}
+        <code className="font-mono-time rounded bg-[#FAF7ED]/80 px-1.5 py-0.5 text-xs">
+          getDisplayMedia()
+        </code>{' '}
+        or your microphone via{' '}
+        <code className="font-mono-time rounded bg-[#FAF7ED]/80 px-1.5 py-0.5 text-xs">
+          getUserMedia()
+        </code>
+        .
       </Alert>
 
       <div className="grid gap-6 lg:grid-cols-5">
@@ -124,19 +130,19 @@ export function MeetingAssistantPage() {
 
               <div className="space-y-1.5">
                 <Label>Session mode</Label>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-1 rounded-xl bg-[#ECE7DA] p-1">
                   <button
                     type="button"
                     disabled={isSubmitting}
                     onClick={() => setValue('sessionType', 'MEETING')}
                     className={cn(
-                      'font-pixel flex items-center justify-center gap-2 border-2 border-[#1E1B24] px-3 py-2 text-xs cursor-pointer',
+                      'flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B7A78] cursor-pointer',
                       sessionType === 'MEETING'
-                        ? 'bg-[#2B7A78] text-[#FAF7ED]'
-                        : 'bg-[#FAF7ED] text-[#1E1B24] hover:bg-[#EFECE1]',
+                        ? 'bg-[#FAF7ED] text-[#1E1B24] shadow-xs'
+                        : 'text-[#575163] hover:text-[#1E1B24]',
                     )}
                   >
-                    <Mic className="h-3.5 w-3.5" />
+                    <Mic className="h-3.5 w-3.5 text-[#2B7A78]" />
                     Meeting
                   </button>
                   <button
@@ -144,13 +150,13 @@ export function MeetingAssistantPage() {
                     disabled={isSubmitting}
                     onClick={() => setValue('sessionType', 'TAB')}
                     className={cn(
-                      'font-pixel flex items-center justify-center gap-2 border-2 border-[#1E1B24] px-3 py-2 text-xs cursor-pointer',
+                      'flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B7A78] cursor-pointer',
                       sessionType === 'TAB'
-                        ? 'bg-[#2B7A78] text-[#FAF7ED]'
-                        : 'bg-[#FAF7ED] text-[#1E1B24] hover:bg-[#EFECE1]',
+                        ? 'bg-[#FAF7ED] text-[#1E1B24] shadow-xs'
+                        : 'text-[#575163] hover:text-[#1E1B24]',
                     )}
                   >
-                    <Globe className="h-3.5 w-3.5" />
+                    <Globe className="h-3.5 w-3.5 text-[#2B7A78]" />
                     Browser tab
                   </button>
                 </div>
@@ -211,7 +217,7 @@ export function MeetingAssistantPage() {
                 />
               </div>
 
-              <Button type="submit" className="w-full" disabled={isSubmitting}>
+              <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
                 <Plus className="h-4 w-4" />
                 {isSubmitting ? 'Creating...' : 'Open caption room'}
               </Button>
@@ -224,24 +230,26 @@ export function MeetingAssistantPage() {
             <CardTitle>Recent sessions</CardTitle>
             <CardDescription>Reopen a past transcript or summary.</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-0">
             {loading ? (
-              <Spinner label="Loading meetings..." />
+              <div className="p-5">
+                <Spinner label="Loading meetings..." />
+              </div>
             ) : meetings.length === 0 ? (
-              <div className="flex flex-col items-start gap-2 py-6">
-                <Mic className="h-6 w-6 text-[#575163]" />
+              <div className="flex flex-col items-center gap-2 px-5 py-10 text-center">
+                <Mic className="h-7 w-7 text-[#7B7588]" />
                 <p className="text-sm text-[#575163]">No sessions yet.</p>
               </div>
             ) : (
-              <ul className="divide-y-2 divide-[#1E1B24] border-2 border-[#1E1B24]">
+              <ul className="divide-y divide-[#EAE4D4]">
                 {meetings.slice(0, 8).map((meeting) => (
                   <li key={meeting.id}>
                     <Link
                       to={`/meetings/${meeting.id}`}
-                      className="block px-3 py-2.5 transition-colors hover:bg-[#EFECE1]"
+                      className="block px-5 py-3.5 transition-colors hover:bg-[#F3EFE3]/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#2B7A78]"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <div className="flex min-w-0 items-center gap-1.5">
+                        <div className="flex min-w-0 items-center gap-2">
                           {meeting.sessionType === 'TAB' ? (
                             <Badge variant="warning">Tab</Badge>
                           ) : null}
@@ -251,13 +259,13 @@ export function MeetingAssistantPage() {
                         </div>
                         <StatusBadge status={meeting.status} />
                       </div>
-                      <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-xs text-[#575163]">
+                      <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#575163]">
                         <span>
-                          {getLanguageLabel(meeting.sourceLanguage)} to{' '}
+                          {getLanguageLabel(meeting.sourceLanguage)} →{' '}
                           {getLanguageLabel(meeting.targetLanguage)}
                         </span>
                         <span>
-                          {meeting.segmentCount} lines, {formatDateTime(meeting.createdAt)}
+                          {meeting.segmentCount} lines · {formatDateTime(meeting.createdAt)}
                         </span>
                       </div>
                     </Link>

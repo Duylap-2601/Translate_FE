@@ -6,8 +6,8 @@ export type ClayButtonVariant = 'primary' | 'ink';
 export type ClayButtonSize = 'sm' | 'md' | 'lg';
 
 /**
- * Landing-local clay controls (ADR-007). `ui/button` is built on `.pixel-btn`
- * and cannot express the clay skin, so the landing owns its own pill.
+ * Landing-local clay pill controls (ADR-007 / ADR-008). `ui/button` is built
+ * on `.studio-btn` for workspace forms and toolbars, while landing uses pills.
  */
 export const CLAY_BUTTON_BASE =
   'clay-button inline-flex items-center justify-center gap-2 font-bold';

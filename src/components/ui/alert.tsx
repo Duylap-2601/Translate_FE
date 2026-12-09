@@ -10,10 +10,10 @@ export interface AlertProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 const variantStyles: Record<AlertVariant, string> = {
-  info: 'bg-[#D5ECEA] text-[#163D3B]',
-  success: 'bg-[#CDE8D6] text-[#184426]',
-  warning: 'bg-[#F8E2B4] text-[#5C3908]',
-  danger: 'bg-[#F5CECE] text-[#6E1D1D]',
+  info: 'border-[#2B7A78]/25 bg-[#D2F5F2]/65 text-[#144B48]',
+  success: 'border-[#3B8754]/25 bg-[#D8F0DF]/80 text-[#184426]',
+  warning: 'border-[#E09F3E]/35 bg-[#FFF0CC]/85 text-[#66410A]',
+  danger: 'border-[#C94242]/25 bg-[#FFDFD3]/85 text-[#7E2121]',
 };
 
 const icons: Record<AlertVariant, typeof Info> = {
@@ -36,7 +36,7 @@ export function Alert({
     <div
       role="alert"
       className={cn(
-        'pixel-box-sm flex items-start gap-3 px-3.5 py-3 text-sm',
+        'flex items-start gap-3 rounded-2xl border px-4 py-3.5 text-sm shadow-[0_4px_12px_-6px_rgba(30,27,36,0.1)]',
         variantStyles[variant],
         className,
       )}
@@ -44,7 +44,7 @@ export function Alert({
     >
       <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
       <div className="min-w-0 flex-1 leading-relaxed">
-        {title ? <p className="font-pixel text-xs font-bold">{title}</p> : null}
+        {title ? <p className="text-sm font-bold tracking-tight">{title}</p> : null}
         <div className={title ? 'mt-1' : undefined}>{children}</div>
       </div>
     </div>

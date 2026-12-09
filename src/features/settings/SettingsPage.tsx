@@ -134,7 +134,7 @@ export function SettingsPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <PageHeader
         title="Settings"
         description="Manage your account details, browser extension access, AI usage, and server health."
@@ -212,10 +212,10 @@ export function SettingsPage() {
               </Button>
 
               {extResult ? (
-                <div className="pixel-inset space-y-2 p-3">
+                <div className="space-y-2.5 rounded-xl border border-[#DFD8C5] bg-[#F4F0E4] p-4">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-pixel text-[10px] text-[#1E1B24]">
-                      TOKEN (EXPIRES IN {extResult.expiresIn})
+                    <span className="text-xs font-semibold text-[#1E1B24]">
+                      Token (expires in {extResult.expiresIn})
                     </span>
                     <Button
                       type="button"
@@ -231,7 +231,7 @@ export function SettingsPage() {
                       {extCopied ? 'Copied' : 'Copy'}
                     </Button>
                   </div>
-                  <p className="font-mono-time break-all text-xs text-[#1E1B24]">
+                  <p className="font-mono-time break-all text-xs text-[#3E394A]">
                     {extResult.token}
                   </p>
                 </div>
@@ -254,24 +254,24 @@ export function SettingsPage() {
                 <Spinner label="Loading usage..." />
               ) : usage ? (
                 <div className="space-y-4">
-                  <div className="flex items-baseline justify-between border-b-2 border-[#1E1B24] pb-3">
-                    <span className="font-pixel text-xs text-[#575163]">
+                  <div className="flex items-baseline justify-between rounded-xl bg-[#D2F5F2]/55 px-4 py-3.5">
+                    <span className="text-xs font-semibold text-[#144B48]">
                       Estimated total
                     </span>
                     <span className="font-mono-time text-2xl font-bold text-[#1E1B24]">
                       {formatCurrencyUsd(usage.totalCostUsd)}
                     </span>
                   </div>
-                  <dl className="divide-y-2 divide-[#1E1B24]">
+                  <dl className="divide-y divide-[#EAE4D4]">
                     {Object.entries(usage.byKind).length === 0 ? (
                       <p className="text-sm text-[#575163]">No usage recorded yet.</p>
                     ) : (
                       Object.entries(usage.byKind).map(([kind, count]) => (
                         <div
                           key={kind}
-                          className="flex items-center justify-between py-2 text-sm"
+                          className="flex items-center justify-between py-2.5 text-sm"
                         >
-                          <dt className="font-pixel text-xs text-[#575163]">{kind}</dt>
+                          <dt className="text-xs font-medium text-[#575163]">{kind}</dt>
                           <dd className="font-mono-time font-semibold text-[#1E1B24]">
                             {count}
                           </dd>

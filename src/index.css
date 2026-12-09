@@ -2,10 +2,10 @@
 
 :root {
   color-scheme: light;
-  --px-canvas: #e6e2d3;
-  --px-grid-line: #dad4c0;
+  --px-canvas: #ece7da;
+  --px-grid-line: #e0d9c6;
   --px-surface: #faf7ed;
-  --px-panel: #d6d0bc;
+  --px-panel: #f3efe3;
   --px-ink: #1e1b24;
   --px-muted: #575163;
   --px-primary: #2b7a78;
@@ -14,6 +14,31 @@
   --px-gold: #e09f3e;
   --px-live: #c94242;
   --px-success: #3b8754;
+
+  /* Unified Warm Studio & Soft Clay accents (ADR-008) */
+  --clay-coral: #ff8a65;
+  --clay-coral-hover: #ff7a50;
+  --clay-coral-tint: #ffdfd3;
+  --clay-teal: #2bc4b8;
+  --clay-teal-tint: #d2f5f2;
+  --clay-violet: #a78bfa;
+  --clay-violet-tint: #e9e2ff;
+  --clay-sun: #ffd166;
+  --clay-sun-tint: #fff0cc;
+  --clay-track: #c9c2d8;
+  --clay-hairline: #e0d9c6;
+  --clay-ink-hover: #332e3d;
+
+  --studio-border: #dfd8c5;
+  --studio-border-strong: #918a78;
+  --studio-shadow-lg:
+    0 24px 48px -20px rgb(30 27 36 / 0.16),
+    0 8px 18px -8px rgb(30 27 36 / 0.08);
+  --studio-shadow-md:
+    0 12px 26px -14px rgb(30 27 36 / 0.14),
+    0 4px 10px -4px rgb(30 27 36 / 0.06);
+  --studio-shadow-sm: 0 4px 10px -4px rgb(30 27 36 / 0.1);
+  --studio-inner: inset 0 1px 0 rgb(255 255 255 / 0.8);
 }
 
 @layer base {
@@ -28,14 +53,6 @@
       sans-serif;
   }
 
-  .pixel-grid-bg {
-    background-color: var(--px-canvas);
-    background-image:
-      linear-gradient(to right, var(--px-grid-line) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--px-grid-line) 1px, transparent 1px);
-    background-size: 24px 24px;
-  }
-
   .font-pixel {
     font-family: 'Silkscreen', 'JetBrains Mono', monospace;
     letter-spacing: -0.02em;
@@ -46,46 +63,42 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .pixel-box {
-    border: 2px solid var(--px-ink);
+  .studio-card {
+    border-radius: 1rem;
+    border: 1px solid var(--studio-border);
     background-color: var(--px-surface);
-    box-shadow: 4px 4px 0 0 var(--px-ink);
+    box-shadow: var(--studio-shadow-md), var(--studio-inner);
   }
 
-  .pixel-box-sm {
-    border: 2px solid var(--px-ink);
+  .studio-panel-lg {
+    border-radius: 1.5rem;
+    border: 1px solid var(--studio-border);
     background-color: var(--px-surface);
-    box-shadow: 2px 2px 0 0 var(--px-ink);
+    box-shadow: var(--studio-shadow-lg), var(--studio-inner);
   }
 
-  .pixel-inset {
-    border: 2px solid var(--px-ink);
-    background-color: var(--px-canvas);
-    box-shadow: inset 2px 2px 0 0 #c5bfa8;
+  .studio-inset {
+    border-radius: 0.75rem;
+    border: 1px solid var(--studio-border-strong);
+    background-color: var(--px-surface);
+    box-shadow: inset 0 1px 2px rgb(30 27 36 / 0.05);
   }
 
-  .pixel-btn {
-    border: 2px solid var(--px-ink);
-    box-shadow: 3px 3px 0 0 var(--px-ink);
+  .studio-btn {
+    border-radius: 0.75rem;
     transition:
-      transform 80ms steps(2),
-      box-shadow 80ms steps(2),
-      background-color 80ms steps(2);
+      transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 140ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      background-color 140ms ease,
+      border-color 140ms ease;
   }
 
-  .pixel-btn:hover:not(:disabled) {
-    transform: translate(-1px, -1px);
-    box-shadow: 4px 4px 0 0 var(--px-ink);
+  .studio-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
   }
 
-  .pixel-btn:active:not(:disabled) {
-    transform: translate(2px, 2px);
-    box-shadow: 1px 1px 0 0 var(--px-ink);
-  }
-
-  .pixel-btn:disabled {
-    box-shadow: 2px 2px 0 0 #7b7588;
-    border-color: #575163;
+  .studio-btn:active:not(:disabled) {
+    transform: translateY(0);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -101,40 +114,21 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Landing skin: claymorphism, scoped to /welcome (ADR-007 in
-   docs/agent/DECISIONS.md). The `--clay-*` tokens AND every utility below are
-   gated by the `.clay-landing` wrapper, and only src/features/landing/** uses
-   them; a stray class on another route matches nothing. The pixel system above
-   is unchanged. Palette pairings and their measured contrast:
-   docs/agent/specs/landing-page/wireframes/index.md.
---------------------------------------------------------------------------- */
+   Landing skin utilities (.clay-landing on /welcome) share the root clay palette.
+   --------------------------------------------------------------------------- */
 @layer components {
   .clay-landing {
-    --clay-coral: #ff8a65;
-    --clay-coral-hover: #ff7a50;
-    --clay-coral-tint: #ffdfd3;
-    --clay-teal: #2bc4b8;
-    --clay-teal-tint: #d2f5f2;
-    --clay-violet: #a78bfa;
-    --clay-violet-tint: #e9e2ff;
-    --clay-sun: #ffd166;
-    --clay-sun-tint: #fff0cc;
     --clay-shadow-lg: 0 24px 48px -20px rgb(30 27 36 / 0.2), 0 8px 18px -8px rgb(30 27 36 / 0.12);
     --clay-shadow-md: 0 14px 28px -14px rgb(30 27 36 / 0.18), 0 4px 10px -4px rgb(30 27 36 / 0.1);
     --clay-shadow-sm: 0 6px 12px -6px rgb(30 27 36 / 0.22);
     --clay-inner: inset 0 2px 2px rgb(255 255 255 / 0.7);
     --clay-inner-card: inset 0 2px 2px rgb(255 255 255 / 0.6);
     --clay-inner-soft: inset 0 2px 2px rgb(255 255 255 / 0.45);
-    --clay-track: #c9c2d8;
-    --clay-hairline: #e0d9c6;
-    --clay-ink-hover: #332e3d;
 
     background-color: var(--px-canvas);
     color: var(--px-ink);
   }
 
-  /* Containers carry radius + two-layer depth; the fill comes from the accent
-     tokens above via utility classes. */
   .clay-landing .clay-panel {
     border-radius: 1.75rem;
     box-shadow: var(--clay-shadow-lg), var(--clay-inner);
@@ -180,8 +174,6 @@
     transition: width 200ms ease-out;
   }
 
-  /* Controls: hover lifts 2px and grows the shadow, press collapses it. The
-     background comes from the accent tokens (hover is 6% darker). */
   .clay-landing .clay-button {
     border-radius: 999px;
     box-shadow: var(--clay-shadow-sm), var(--clay-inner);
@@ -208,8 +200,6 @@
     cursor: not-allowed;
   }
 
-  /* 2px ring + 2px offset. Ink is used inside the coral band, where
-     --px-primary reaches only 2.18:1 (docs/agent/specs/landing-page/wireframes/cta.svg). */
   .clay-landing .clay-focus:focus-visible {
     outline: 2px solid var(--px-primary);
     outline-offset: 2px;
