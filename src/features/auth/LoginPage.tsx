@@ -123,15 +123,25 @@ export function LoginPage() {
               onError={(message) => setServerError(message)}
             />
 
-            <p className="text-sm text-[#575163]">
-              New to LinguaFlow?{' '}
-              <Link
-                to="/register"
-                className="font-semibold text-[#2B7A78] underline"
-              >
-                Create an account
-              </Link>
-            </p>
+            <div className="space-y-1 text-sm text-[#575163]">
+              <p>
+                New to LinguaFlow?{' '}
+                <Link
+                  to="/register"
+                  className="font-semibold text-[#2B7A78] underline"
+                >
+                  Create an account
+                </Link>
+              </p>
+              <p>
+                <Link
+                  to="/welcome"
+                  className="font-semibold text-[#2B7A78] underline"
+                >
+                  What is LinguaFlow?
+                </Link>
+              </p>
+            </div>
           </div>
         </div>
       </div>

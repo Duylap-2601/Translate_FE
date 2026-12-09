@@ -6,6 +6,7 @@ import { LoginPage } from '@/features/auth/LoginPage';
 import { RegisterPage } from '@/features/auth/RegisterPage';
 import { DashboardPage } from '@/features/dashboard/DashboardPage';
 import { HistoryPage } from '@/features/history/HistoryPage';
+import { LandingPage } from '@/features/landing/LandingPage';
 import { MeetingAssistantPage } from '@/features/meeting-assistant/MeetingAssistantPage';
 import { MeetingDetailPage } from '@/features/meeting-assistant/MeetingDetailPage';
 import { SettingsPage } from '@/features/settings/SettingsPage';
@@ -21,6 +22,8 @@ export function AppRouter() {
       </Route>
 
       <Route path="/extension-auth" element={<ExtensionAuthPage />} />
+
+      <Route path="/welcome" element={<LandingPage />} />
 
       <Route element={<ProtectedRoute />}>
         <Route element={<AppShell />}>

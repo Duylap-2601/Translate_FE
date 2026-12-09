@@ -13,6 +13,9 @@ import {
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/stores/auth.store';
 import { fetchCurrentUser } from '@/features/auth/auth.api';
+import { BrandMark } from './BrandMark';
+
+export { BrandMark } from './BrandMark';
 
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Overview', icon: LayoutDashboard },
@@ -21,26 +24,6 @@ const NAV_ITEMS = [
   { to: '/history', label: 'Library', icon: History },
   { to: '/settings', label: 'Settings', icon: Settings },
 ];
-
-export function BrandMark() {
-  return (
-    <svg
-      width="30"
-      height="30"
-      viewBox="0 0 16 16"
-      shapeRendering="crispEdges"
-      aria-hidden="true"
-      className="shrink-0"
-    >
-      <rect x="0" y="0" width="16" height="16" fill="#1E1B24" />
-      <rect x="1" y="1" width="14" height="14" fill="#2B7A78" />
-      <rect x="3" y="6" width="2" height="4" fill="#FAF7ED" />
-      <rect x="6" y="4" width="2" height="8" fill="#FAF7ED" />
-      <rect x="9" y="5" width="4" height="2" fill="#E09F3E" />
-      <rect x="9" y="9" width="3" height="2" fill="#FAF7ED" />
-    </svg>
-  );
-}
 
 export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);

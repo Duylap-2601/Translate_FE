@@ -99,3 +99,124 @@
     }
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Landing skin: claymorphism, scoped to /welcome (ADR-007 in
+   docs/agent/DECISIONS.md). The `--clay-*` tokens AND every utility below are
+   gated by the `.clay-landing` wrapper, and only src/features/landing/** uses
+   them; a stray class on another route matches nothing. The pixel system above
+   is unchanged. Palette pairings and their measured contrast:
+   docs/agent/specs/landing-page/wireframes/index.md.
+--------------------------------------------------------------------------- */
+@layer components {
+  .clay-landing {
+    --clay-coral: #ff8a65;
+    --clay-coral-hover: #ff7a50;
+    --clay-coral-tint: #ffdfd3;
+    --clay-teal: #2bc4b8;
+    --clay-teal-tint: #d2f5f2;
+    --clay-violet: #a78bfa;
+    --clay-violet-tint: #e9e2ff;
+    --clay-sun: #ffd166;
+    --clay-sun-tint: #fff0cc;
+    --clay-shadow-lg: 0 24px 48px -20px rgb(30 27 36 / 0.2), 0 8px 18px -8px rgb(30 27 36 / 0.12);
+    --clay-shadow-md: 0 14px 28px -14px rgb(30 27 36 / 0.18), 0 4px 10px -4px rgb(30 27 36 / 0.1);
+    --clay-shadow-sm: 0 6px 12px -6px rgb(30 27 36 / 0.22);
+    --clay-inner: inset 0 2px 2px rgb(255 255 255 / 0.7);
+    --clay-inner-card: inset 0 2px 2px rgb(255 255 255 / 0.6);
+    --clay-inner-soft: inset 0 2px 2px rgb(255 255 255 / 0.45);
+    --clay-track: #c9c2d8;
+    --clay-hairline: #e0d9c6;
+    --clay-ink-hover: #332e3d;
+
+    background-color: var(--px-canvas);
+    color: var(--px-ink);
+  }
+
+  /* Containers carry radius + two-layer depth; the fill comes from the accent
+     tokens above via utility classes. */
+  .clay-landing .clay-panel {
+    border-radius: 1.75rem;
+    box-shadow: var(--clay-shadow-lg), var(--clay-inner);
+  }
+
+  .clay-landing .clay-card {
+    border-radius: 1.75rem;
+    box-shadow: var(--clay-shadow-md), var(--clay-inner-card);
+  }
+
+  .clay-landing .clay-tile {
+    border-radius: 1rem;
+    box-shadow: var(--clay-shadow-sm), var(--clay-inner);
+  }
+
+  @media (min-width: 768px) {
+    .clay-landing .clay-panel {
+      border-radius: 2rem;
+    }
+
+    .clay-landing .clay-tile {
+      border-radius: 1.125rem;
+    }
+  }
+
+  .clay-landing .clay-pill {
+    border-radius: 999px;
+    box-shadow: var(--clay-shadow-sm), var(--clay-inner);
+  }
+
+  .clay-landing .clay-chip {
+    border-radius: 999px;
+    box-shadow: var(--clay-inner-soft);
+  }
+
+  .clay-landing .clay-bar {
+    border-radius: 999px;
+    box-shadow: inset 0 2px 3px rgb(30 27 36 / 0.1);
+  }
+
+  .clay-landing .clay-bar-fill {
+    border-radius: 999px;
+    transition: width 200ms ease-out;
+  }
+
+  /* Controls: hover lifts 2px and grows the shadow, press collapses it. The
+     background comes from the accent tokens (hover is 6% darker). */
+  .clay-landing .clay-button {
+    border-radius: 999px;
+    box-shadow: var(--clay-shadow-sm), var(--clay-inner);
+    transition:
+      transform 120ms ease-out,
+      box-shadow 120ms ease-out,
+      background-color 120ms ease-out;
+  }
+
+  .clay-landing .clay-button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: var(--clay-shadow-md), var(--clay-inner);
+  }
+
+  .clay-landing .clay-button:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: var(--clay-shadow-sm), var(--clay-inner-soft);
+  }
+
+  .clay-landing .clay-button:disabled {
+    transform: none;
+    box-shadow: none;
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  /* 2px ring + 2px offset. Ink is used inside the coral band, where
+     --px-primary reaches only 2.18:1 (docs/agent/specs/landing-page/wireframes/cta.svg). */
+  .clay-landing .clay-focus:focus-visible {
+    outline: 2px solid var(--px-primary);
+    outline-offset: 2px;
+  }
+
+  .clay-landing .clay-focus-ink:focus-visible {
+    outline: 2px solid var(--px-ink);
+    outline-offset: 2px;
+  }
+}
